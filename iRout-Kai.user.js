@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      2.72
+// @version      2.73
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -249,29 +249,29 @@
         .tm-stat-top { display: flex !important; gap: 4px !important; align-items: stretch !important; flex: 1 !important; }
         .tm-stat-side { flex: 1 !important; text-align: center !important; border-radius: 7px !important; padding: 2px 0 !important; background: linear-gradient(160deg, rgba(205,213,225,0.5), rgba(175,186,202,0.5)) !important; border: 1.5px solid rgba(22,25,31,0.12) !important; white-space: nowrap !important; font-weight: 800 !important; position: relative !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.6) !important; display: flex !important; flex-direction: column !important; justify-content: center !important; }
         .tm-stat-mid { flex: 1.05 !important; border-radius: 7px !important; padding: 2px 12px !important; background: linear-gradient(160deg, rgba(205,213,225,0.5), rgba(175,186,202,0.5)) !important; border: 1.5px solid rgba(22,25,31,0.12) !important; white-space: nowrap !important; font-weight: 800 !important; position: relative !important; overflow: hidden !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.6) !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important; }
-        .tm-stat-side .tm-sl { font-size: 6.5px !important; letter-spacing: 0.5px !important; color: #3c4654 !important; line-height: 1.25 !important; }
-        .tm-stat-side .tm-sv { font-size: 11px !important; line-height: 1.15 !important; }
-        .tm-stat-temp { font-size: 11px !important; line-height: 1 !important; }
+        .tm-stat-side .tm-sl { font-size: 8.5px !important; letter-spacing: 0.5px !important; color: #3c4654 !important; line-height: 1.25 !important; }
+        .tm-stat-side .tm-sv { font-size: 14.3px !important; line-height: 1.15 !important; }
+        .tm-stat-temp { font-size: 14.3px !important; line-height: 1 !important; }
         .tm-stat-div { width: 1.5px !important; align-self: stretch !important; background: rgba(22,25,31,0.14) !important; border-radius: 2px !important; }
-        .tm-stat-min { display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 1px !important; font-size: 7px !important; color: #3c4654 !important; text-align: left !important; }
-        .tm-stat-min b { color: #16191f !important; font-size: 8.5px !important; }
+        .tm-stat-min { display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 1px !important; font-size: 9.1px !important; color: #3c4654 !important; text-align: left !important; }
+        .tm-stat-min b { color: #16191f !important; font-size: 11.1px !important; }
         .tm-stat-flake { position: absolute !important; top: -12px !important; color: #fff !important; text-shadow: 0 1px 3px rgba(0,0,0,0.35) !important; animation: tmstatfall linear infinite !important; z-index: 2 !important; pointer-events: none !important; }
         @keyframes tmstatfall { 0% { transform: translate(0,-3px) rotate(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translate(-7px,44px) rotate(140deg); opacity: 0; } }
         .tm-stat-rain { position: absolute !important; top: -10px !important; width: 1.5px !important; height: 9px !important; background: rgba(70,130,200,0.75) !important; border-radius: 2px !important; animation: tmstatrain linear infinite !important; z-index: 2 !important; pointer-events: none !important; }
         @keyframes tmstatrain { 0% { transform: translate(0,-2px); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translate(-4px,46px); opacity: 0; } }
-        .tm-stat-sun { position: absolute !important; top: 2px !important; right: 4px !important; font-size: 11px !important; animation: tmstatspin 9s linear infinite !important; z-index: 2 !important; pointer-events: none !important; }
+        .tm-stat-sun { position: absolute !important; top: 2px !important; right: 4px !important; font-size: 14.3px !important; animation: tmstatspin 9s linear infinite !important; z-index: 2 !important; pointer-events: none !important; }
         @keyframes tmstatspin { to { transform: rotate(360deg); } }
-        .tm-stat-cloud { position: absolute !important; top: 1px !important; right: 4px !important; font-size: 11px !important; z-index: 2 !important; pointer-events: none !important; }
+        .tm-stat-cloud { position: absolute !important; top: 1px !important; right: 4px !important; font-size: 14.3px !important; z-index: 2 !important; pointer-events: none !important; }
         .tm-stat-hat { position: absolute !important; top: -10px !important; right: -7px !important; width: 22px !important; height: 17px !important; transform: rotate(16deg) !important; z-index: 3 !important; filter: drop-shadow(0 2px 3px rgba(22,25,31,0.25)) !important; pointer-events: none !important; }
         .tm-stat-big { display: flex !important; gap: 4px !important; flex: 1.2 !important; }
         .tm-stat-cell { flex: 1 !important; display: flex !important; flex-direction: column !important; justify-content: center !important; text-align: center !important; border-radius: 7px !important; padding: 2px 0 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 2px 5px rgba(22,25,31,0.15) !important; white-space: nowrap !important; position: relative !important; overflow: hidden !important; }
-        .tm-stat-cell .tm-sl { font-size: 6.5px !important; font-weight: 800 !important; letter-spacing: 0.5px !important; color: #fff !important; text-shadow: 0 1px 3px rgba(0,0,0,0.4) !important; }
-        .tm-stat-cell .tm-sv { font-size: 17px !important; font-weight: 800 !important; line-height: 1.1 !important; color: #fff !important; text-shadow: 0 2px 4px rgba(0,0,0,0.45) !important; }
+        .tm-stat-cell .tm-sl { font-size: 8.5px !important; font-weight: 800 !important; letter-spacing: 0.5px !important; color: #fff !important; text-shadow: 0 1px 3px rgba(0,0,0,0.4) !important; }
+        .tm-stat-cell .tm-sv { font-size: 22.1px !important; font-weight: 800 !important; line-height: 1.1 !important; color: #fff !important; text-shadow: 0 2px 4px rgba(0,0,0,0.45) !important; }
         .tm-stat-line { border: none !important; border-top: 1.5px solid rgba(22,25,31,0.14) !important; margin: 0 !important; }
         .tm-stat-grid { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 3px !important; flex: 1 !important; }
         .tm-stat-g { display: flex !important; flex-direction: column !important; justify-content: center !important; text-align: center !important; border-radius: 6px !important; padding: 1px 0 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 2px 4px rgba(22,25,31,0.13) !important; white-space: nowrap !important; }
-        .tm-stat-g .tm-sl { font-size: 6px !important; font-weight: 800 !important; color: #fff !important; text-shadow: 0 1px 3px rgba(0,0,0,0.4) !important; }
-        .tm-stat-g .tm-sv { font-size: 10px !important; font-weight: 800 !important; color: #fff !important; text-shadow: 0 2px 4px rgba(0,0,0,0.45) !important; }
+        .tm-stat-g .tm-sl { font-size: 7.8px !important; font-weight: 800 !important; color: #fff !important; text-shadow: 0 1px 3px rgba(0,0,0,0.4) !important; }
+        .tm-stat-g .tm-sv { font-size: 13.0px !important; font-weight: 800 !important; color: #fff !important; text-shadow: 0 2px 4px rgba(0,0,0,0.45) !important; }
         #tm-report-ov { position: fixed !important; inset: 0 !important; background: rgba(15,20,30,0.45) !important; z-index: 99992 !important; display: flex !important; align-items: center !important; justify-content: center !important; font-family: system-ui, sans-serif !important; }
         .tm-report-card { box-sizing: border-box !important; background: #f4f6f9 !important; border: 1px solid rgba(22,25,31,0.12) !important; border-radius: 14px !important; padding: 14px !important; box-shadow: 0 12px 32px rgba(22,25,31,0.28) !important; color: #16191f !important; }
         .tm-report-row { display: flex !important; gap: 8px !important; width: 250px !important; align-items: center !important; margin-bottom: 8px !important; }
