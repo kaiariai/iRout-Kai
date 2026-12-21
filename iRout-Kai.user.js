@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      2.81
+// @version      2.82
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -327,7 +327,22 @@
         return codes;
     }
     function stationCode() { return harvestCodes().station || ''; }
-    function fcCode() { const c = harvestCodes(); return c.fc || c.station || ''; }
+    function fcCode() { const c = harvestCodes(); return c.rodeo || c.fc || c.station || ''; }
+    function codeCandidates() {
+        const c = harvestCodes();
+        const list = [c.rodeo, c.fc, c.station];
+        try {
+            const text = document.body ? document.body.innerText : '';
+            (text.match(/\b[A-Z]{3}\d\b/g) || []).forEach((x) => list.push(x));
+        } catch (e) {}
+        return list.filter((x, i) => x && list.indexOf(x) === i).slice(0, 6);
+    }
+    function saveRodeoCode(code) {
+        const codes = savedCodes(); codes.rodeo = code;
+        const str = JSON.stringify(codes);
+        try { if (typeof GM_setValue === 'function') GM_setValue(CODES_KEY, str); } catch (e) {}
+        try { localStorage.setItem(CODES_KEY, str); } catch (e) {}
+    }
 
     // ---------- priorities: shared store, fed by the printed slips ----------
     function saveMap(store) {
@@ -1080,7 +1095,7 @@
     // once a minute while the board is open, cached like the other boxes.
     const PICK_KEY = 'irout.pick.v2';
     const PICK_PATHS = { floor: 'PPSingleFloorSSD', op: 'PPSingleOPSSD', wrap: 'PPSingleWrap' };
-    const rodeoUrl = () => 'https://rodeo-iad.amazon.com/' + fcCode() + '/ExSD?yAxis=PROCESS_PATH&zAxis=WORK_POOL&shipmentTypes=ALL&exSDRange.quickRange=PLUS_MINUS_1_DAY&exSDRange.dailyStart=07%3A00&exSDRange.dailyEnd=19%3A00&giftOption=ALL&fulfillmentServiceClass=ALL&fracs=NON_FRACS&isEulerExSDMiss=ALL&isEulerPromiseMiss=ALL&isEulerUpgraded=ALL&isReactiveTransfer=ALL&workPool=PredictedCharge&workPool=PlannedShipment&_workPool=on&workPool=ReadyToPick&workPool=ReadyToPickHardCapped&workPool=ReadyToPickUnconstrained&workPool=PickingNotYetPicked&workPool=PickingNotYetPickedPrioritized&workPool=PickingNotYetPickedNotPrioritized&workPool=PickingNotYetPickedHardCapped&workPool=CrossdockNotYetPicked&_workPool=on&workPool=PickingPicked&workPool=PickingPickedInProgress&workPool=PickingPickedInTransit&workPool=PickingPickedRouting&workPool=PickingPickedAtDestination&workPool=Inducted&workPool=RebinBuffered&workPool=Sorted&workPool=GiftWrap&workPool=Packing&workPool=Scanned&workPool=ProblemSolving&workPool=ProcessPartial&workPool=SoftwareException&workPool=Crossdock&workPool=PreSort&workPool=TransshipSorted&workPool=Palletized&_workPool=on&_workPool=on&processPath=&minPickPriority=MIN_PRIORITY&shipMethod=&shipOption=&sortCode=&fnSku=';
+    const rodeoUrl = (code) => 'https://rodeo-iad.amazon.com/' + (code || fcCode()) + '/ExSD?yAxis=PROCESS_PATH&zAxis=WORK_POOL&shipmentTypes=ALL&exSDRange.quickRange=PLUS_MINUS_1_DAY&exSDRange.dailyStart=07%3A00&exSDRange.dailyEnd=19%3A00&giftOption=ALL&fulfillmentServiceClass=ALL&fracs=NON_FRACS&isEulerExSDMiss=ALL&isEulerPromiseMiss=ALL&isEulerUpgraded=ALL&isReactiveTransfer=ALL&workPool=PredictedCharge&workPool=PlannedShipment&_workPool=on&workPool=ReadyToPick&workPool=ReadyToPickHardCapped&workPool=ReadyToPickUnconstrained&workPool=PickingNotYetPicked&workPool=PickingNotYetPickedPrioritized&workPool=PickingNotYetPickedNotPrioritized&workPool=PickingNotYetPickedHardCapped&workPool=CrossdockNotYetPicked&_workPool=on&workPool=PickingPicked&workPool=PickingPickedInProgress&workPool=PickingPickedInTransit&workPool=PickingPickedRouting&workPool=PickingPickedAtDestination&workPool=Inducted&workPool=RebinBuffered&workPool=Sorted&workPool=GiftWrap&workPool=Packing&workPool=Scanned&workPool=ProblemSolving&workPool=ProcessPartial&workPool=SoftwareException&workPool=Crossdock&workPool=PreSort&workPool=TransshipSorted&workPool=Palletized&_workPool=on&_workPool=on&processPath=&minPickPriority=MIN_PRIORITY&shipMethod=&shipOption=&sortCode=&fnSku=';
     // The page Komeil wants the Rodeo title click to open: the same ExSD
     // view, minus the exceptionProcessPath parameter.
     const rodeoPageUrl = () => rodeoUrl();
@@ -1188,37 +1203,48 @@
     }
     function fetchPick() {
         if (typeof GM_xmlhttpRequest !== 'function') return;
-        GM_xmlhttpRequest({
-            method: 'GET',
-            url: rodeoUrl(),
-            onload: (resp) => {
-                try {
-                    if (resp.status !== 200) { if (!pickState) pickState = {}; pickState.rodeoErr = 'HTTP ' + resp.status; renderPanel(); return; }
-                    const total = parsePickTable(slicePickTable(resp.responseText, 'TotalTable'));
-                    const toPick = parsePickTable(slicePickTable(resp.responseText, 'PickingNotYetPickedTable'));
-                    if (!total && !toPick) { if (!pickState) pickState = {}; pickState.rodeoErr = 'Empty ' + fcCode() + ': ' + (((resp.responseText || '').match(/<title[^>]*>([^<]*)<\/title>/i) || [])[1] || 'no title').trim().slice(0, 60); renderPanel(); return; }
-                    if (!pickState) pickState = pickData() || {};
-                    if (total) pickState.total = total.data;
-                    if (toPick) pickState.toPick = toPick.data;
-                    const pickLink = (parsed) => parsed && (parsed.subtotals.op || parsed.subtotals.floor || parsed.subtotals.wrap || null);
-                    const cptLinks = {};
-                    if (total) {
-                        ['wrap', 'floor', 'op'].forEach((path) => {
-                            Object.keys(total.links[path] || {}).forEach((t) => { cptLinks[t] = total.links[path][t]; });
-                        });
-                    }
-                    pickState.links = {
-                        left: pickLink(toPick) || (pickState.links && pickState.links.left) || null,
-                        total: pickLink(total) || (pickState.links && pickState.links.total) || null,
-                        cpt: Object.keys(cptLinks).length ? cptLinks : ((pickState.links && pickState.links.cpt) || {}),
-                    };
-                    pickState.rodeoTs = Date.now(); delete pickState.rodeoErr;
-                    writePick();
-                    renderPanel();
-                } catch (e) {}
-            },
-            onerror: () => { if (!pickState) pickState = {}; pickState.rodeoErr = 'Connection error'; renderPanel(); },
-        });
+        const candidates = codeCandidates();
+        const tryCode = (i) => {
+            if (i >= candidates.length) {
+                if (!pickState) pickState = {};
+                pickState.rodeoErr = 'Empty table';
+                renderPanel();
+                return;
+            }
+            GM_xmlhttpRequest({
+                method: 'GET',
+                url: rodeoUrl(candidates[i]),
+                onload: (resp) => {
+                    try {
+                        if (resp.status !== 200) { tryCode(i + 1); return; }
+                        const total = parsePickTable(slicePickTable(resp.responseText, 'TotalTable'));
+                        const toPick = parsePickTable(slicePickTable(resp.responseText, 'PickingNotYetPickedTable'));
+                        if (!total && !toPick) { tryCode(i + 1); return; }
+                        saveRodeoCode(candidates[i]);
+                        if (!pickState) pickState = pickData() || {};
+                        if (total) pickState.total = total.data;
+                        if (toPick) pickState.toPick = toPick.data;
+                        const pickLink = (parsed) => parsed && (parsed.subtotals.op || parsed.subtotals.floor || parsed.subtotals.wrap || null);
+                        const cptLinks = {};
+                        if (total) {
+                            ['wrap', 'floor', 'op'].forEach((path) => {
+                                Object.keys(total.links[path] || {}).forEach((t) => { cptLinks[t] = total.links[path][t]; });
+                            });
+                        }
+                        pickState.links = {
+                            left: pickLink(toPick) || (pickState.links && pickState.links.left) || null,
+                            total: pickLink(total) || (pickState.links && pickState.links.total) || null,
+                            cpt: Object.keys(cptLinks).length ? cptLinks : ((pickState.links && pickState.links.cpt) || {}),
+                        };
+                        pickState.rodeoTs = Date.now(); delete pickState.rodeoErr;
+                        writePick();
+                        renderPanel();
+                    } catch (e) { tryCode(i + 1); }
+                },
+                onerror: () => tryCode(i + 1),
+            });
+        };
+        tryCode(0);
         GM_xmlhttpRequest({
             method: 'GET',
             url: 'https://picking-console.na.picking.aft.a2z.com/api/fcs/' + fcCode() + '/process-paths/inScanner',
