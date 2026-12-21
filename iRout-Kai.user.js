@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      2.76
+// @version      2.77
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -1078,7 +1078,7 @@
     // active-picker count comes from the picking console's inScanner API.
     // Fetched in the background with the browser's own session cookies,
     // once a minute while the board is open, cached like the other boxes.
-    const PICK_KEY = 'irout.pick.v1';
+    const PICK_KEY = 'irout.pick.v2';
     const PICK_PATHS = { floor: 'PPSingleFloorSSD', op: 'PPSingleOPSSD', wrap: 'PPSingleWrap' };
     const rodeoUrl = () => 'https://rodeo-iad.amazon.com/' + fcCode() + '/ExSD?yAxis=PROCESS_PATH&zAxis=WORK_POOL&shipmentTypes=ALL&exSDRange.quickRange=PLUS_MINUS_1_DAY&exSDRange.dailyStart=07%3A00&exSDRange.dailyEnd=19%3A00&giftOption=ALL&fulfillmentServiceClass=ALL&fracs=NON_FRACS&isEulerExSDMiss=ALL&isEulerPromiseMiss=ALL&isEulerUpgraded=ALL&isReactiveTransfer=ALL&workPool=PredictedCharge&workPool=PlannedShipment&_workPool=on&workPool=ReadyToPick&workPool=ReadyToPickHardCapped&workPool=ReadyToPickUnconstrained&workPool=PickingNotYetPicked&workPool=PickingNotYetPickedPrioritized&workPool=PickingNotYetPickedNotPrioritized&workPool=PickingNotYetPickedHardCapped&workPool=CrossdockNotYetPicked&_workPool=on&workPool=PickingPicked&workPool=PickingPickedInProgress&workPool=PickingPickedInTransit&workPool=PickingPickedRouting&workPool=PickingPickedAtDestination&workPool=Inducted&workPool=RebinBuffered&workPool=Sorted&workPool=GiftWrap&workPool=Packing&workPool=Scanned&workPool=ProblemSolving&workPool=ProcessPartial&workPool=SoftwareException&workPool=Crossdock&workPool=PreSort&workPool=TransshipSorted&workPool=Palletized&_workPool=on&_workPool=on&processPath=&minPickPriority=MIN_PRIORITY&shipMethod=&shipOption=&sortCode=&fnSku=';
     // The page Komeil wants the Rodeo title click to open: the same ExSD
@@ -1099,7 +1099,7 @@
         if (!v) return null;
         try {
             const o = JSON.parse(v);
-            if (!o || Date.now() - (o.ts || 0) > 12 * 3600 * 1000) return null;
+            if (!o || Date.now() - (o.ts || 0) > 5 * 60 * 1000) return null;
             pickState = o;
             return o;
         } catch (e) { return null; }
@@ -1926,8 +1926,8 @@
                 '<div class="tm-stat-side">' + hat + '<div class="tm-sl">' + month + '</div><div class="tm-sv">' + day + '</div></div>' +
             '</div>' +
             '<div class="tm-stat-big">' +
-                '<div class="tm-stat-cell" style="background:linear-gradient(160deg, rgba(61,220,116,0.95), rgba(20,160,70,0.95))">' + wxFx(kind) + '<div class="tm-sl">DEPARTED</div><div class="tm-sv">' + v('Departed') + '</div></div>' +
-                '<div class="tm-stat-cell" style="background:linear-gradient(160deg, rgba(90,169,230,0.95), rgba(30,110,200,0.95))">' + wxFx(kind) + '<div class="tm-sl">STAGED</div><div class="tm-sv">' + v('Staged') + '</div></div>' +
+                '<div class="tm-stat-cell" style="background:linear-gradient(160deg, rgba(61,220,116,0.95), rgba(20,160,70,0.95))">' + '<div class="tm-sl">DEPARTED</div><div class="tm-sv">' + v('Departed') + '</div></div>' +
+                '<div class="tm-stat-cell" style="background:linear-gradient(160deg, rgba(90,169,230,0.95), rgba(30,110,200,0.95))">' + '<div class="tm-sl">STAGED</div><div class="tm-sv">' + v('Staged') + '</div></div>' +
             '</div>' +
             '<hr class="tm-stat-line">' +
             '<div class="tm-stat-grid">' +
