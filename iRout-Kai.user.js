@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      2.75
+// @version      2.76
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -1080,10 +1080,10 @@
     // once a minute while the board is open, cached like the other boxes.
     const PICK_KEY = 'irout.pick.v1';
     const PICK_PATHS = { floor: 'PPSingleFloorSSD', op: 'PPSingleOPSSD', wrap: 'PPSingleWrap' };
-    const rodeoUrl = () => 'https://rodeo-iad.amazon.com/' + fcCode() + '/ExSD?yAxis=PROCESS_PATH&zAxis=WORK_POOL&shipmentTypes=ALL&exSDRange.quickRange=PLUS_MINUS_1_DAY&exSDRange.dailyStart=07%3A00&exSDRange.dailyEnd=19%3A00&exceptionProcessPath=&giftOption=ALL&fulfillmentServiceClass=ALL&fracs=NON_FRACS&isEulerExSDMiss=ALL&isEulerPromiseMiss=ALL&isEulerUpgraded=ALL&isReactiveTransfer=ALL&workPool=PredictedCharge&workPool=PlannedShipment&_workPool=on&workPool=ReadyToPick&workPool=ReadyToPickHardCapped&workPool=ReadyToPickUnconstrained&workPool=PickingNotYetPicked&workPool=PickingNotYetPickedPrioritized&workPool=PickingNotYetPickedNotPrioritized&workPool=PickingNotYetPickedHardCapped&workPool=CrossdockNotYetPicked&_workPool=on&workPool=PickingPicked&workPool=PickingPickedInProgress&workPool=PickingPickedInTransit&workPool=PickingPickedRouting&workPool=PickingPickedAtDestination&workPool=Inducted&workPool=RebinBuffered&workPool=Sorted&workPool=GiftWrap&workPool=Packing&workPool=Scanned&workPool=ProblemSolving&workPool=ProcessPartial&workPool=SoftwareException&workPool=Crossdock&workPool=PreSort&workPool=TransshipSorted&workPool=Palletized&_workPool=on&_workPool=on&processPath=&minPickPriority=MIN_PRIORITY&shipMethod=&shipOption=&sortCode=&fnSku=';
+    const rodeoUrl = () => 'https://rodeo-iad.amazon.com/' + fcCode() + '/ExSD?yAxis=PROCESS_PATH&zAxis=WORK_POOL&shipmentTypes=ALL&exSDRange.quickRange=PLUS_MINUS_1_DAY&exSDRange.dailyStart=07%3A00&exSDRange.dailyEnd=19%3A00&giftOption=ALL&fulfillmentServiceClass=ALL&fracs=NON_FRACS&isEulerExSDMiss=ALL&isEulerPromiseMiss=ALL&isEulerUpgraded=ALL&isReactiveTransfer=ALL&workPool=PredictedCharge&workPool=PlannedShipment&_workPool=on&workPool=ReadyToPick&workPool=ReadyToPickHardCapped&workPool=ReadyToPickUnconstrained&workPool=PickingNotYetPicked&workPool=PickingNotYetPickedPrioritized&workPool=PickingNotYetPickedNotPrioritized&workPool=PickingNotYetPickedHardCapped&workPool=CrossdockNotYetPicked&_workPool=on&workPool=PickingPicked&workPool=PickingPickedInProgress&workPool=PickingPickedInTransit&workPool=PickingPickedRouting&workPool=PickingPickedAtDestination&workPool=Inducted&workPool=RebinBuffered&workPool=Sorted&workPool=GiftWrap&workPool=Packing&workPool=Scanned&workPool=ProblemSolving&workPool=ProcessPartial&workPool=SoftwareException&workPool=Crossdock&workPool=PreSort&workPool=TransshipSorted&workPool=Palletized&_workPool=on&_workPool=on&processPath=&minPickPriority=MIN_PRIORITY&shipMethod=&shipOption=&sortCode=&fnSku=';
     // The page Komeil wants the Rodeo title click to open: the same ExSD
     // view, minus the exceptionProcessPath parameter.
-    const rodeoPageUrl = () => rodeoUrl().replace('exceptionProcessPath=&', '');
+    const rodeoPageUrl = () => rodeoUrl();
     let pickState = null;
     function writePick() {
         if (!pickState) return;
@@ -2000,7 +2000,8 @@
         const tbl = document.querySelector('.tm-compact-table') || document.querySelector('table');
         if (!hov || !tbl) { reportToast('Report failed: page not ready'); return; }
         let top = hov;
-        while (top.parentElement && !top.parentElement.contains(tbl)) top = top.parentElement;
+        while (top && !top.contains(tbl)) top = top.parentElement;
+        if (!top) top = document.body;
         const wrap = document.createElement('div');
         wrap.style.cssText = 'position:fixed;left:-99999px;top:0;background:#fff;padding:16px;font-family:system-ui,sans-serif;color:#16191f;';
         const clone = top.cloneNode(true);
