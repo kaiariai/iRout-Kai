@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      2.83
+// @version      2.84
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -1080,7 +1080,7 @@
     // once a minute while the board is open, cached like the other boxes.
     const PICK_KEY = 'irout.pick.v2';
     const PICK_PATHS = { floor: 'PPSingleFloorSSD', op: 'PPSingleOPSSD', wrap: 'PPSingleWrap' };
-    const rodeoUrl = () => 'https://rodeo-iad.amazon.com/' + fcCode() + '/ExSD?yAxis=PROCESS_PATH&zAxis=WORK_POOL&shipmentTypes=ALL&exSDRange.quickRange=PLUS_MINUS_1_DAY&exSDRange.dailyStart=07%3A00&exSDRange.dailyEnd=19%3A00&giftOption=ALL&fulfillmentServiceClass=ALL&fracs=NON_FRACS&isEulerExSDMiss=ALL&isEulerPromiseMiss=ALL&isEulerUpgraded=ALL&isReactiveTransfer=ALL&workPool=PredictedCharge&workPool=PlannedShipment&_workPool=on&workPool=ReadyToPick&workPool=ReadyToPickHardCapped&workPool=ReadyToPickUnconstrained&workPool=PickingNotYetPicked&workPool=PickingNotYetPickedPrioritized&workPool=PickingNotYetPickedNotPrioritized&workPool=PickingNotYetPickedHardCapped&workPool=CrossdockNotYetPicked&_workPool=on&workPool=PickingPicked&workPool=PickingPickedInProgress&workPool=PickingPickedInTransit&workPool=PickingPickedRouting&workPool=PickingPickedAtDestination&workPool=Inducted&workPool=RebinBuffered&workPool=Sorted&workPool=GiftWrap&workPool=Packing&workPool=Scanned&workPool=ProblemSolving&workPool=ProcessPartial&workPool=SoftwareException&workPool=Crossdock&workPool=PreSort&workPool=TransshipSorted&workPool=Palletized&_workPool=on&_workPool=on&processPath=&minPickPriority=MIN_PRIORITY&shipMethod=&shipOption=&sortCode=&fnSku=';
+    const rodeoUrl = () => 'https://rodeo-iad.amazon.com/' + stationCode() + '/ExSD?yAxis=PROCESS_PATH&zAxis=WORK_POOL&shipmentTypes=ALL&exSDRange.quickRange=PLUS_MINUS_1_DAY&exSDRange.dailyStart=07%3A00&exSDRange.dailyEnd=19%3A00&giftOption=ALL&fulfillmentServiceClass=ALL&fracs=NON_FRACS&isEulerExSDMiss=ALL&isEulerPromiseMiss=ALL&isEulerUpgraded=ALL&isReactiveTransfer=ALL&workPool=PredictedCharge&workPool=PlannedShipment&_workPool=on&workPool=ReadyToPick&workPool=ReadyToPickHardCapped&workPool=ReadyToPickUnconstrained&workPool=PickingNotYetPicked&workPool=PickingNotYetPickedPrioritized&workPool=PickingNotYetPickedNotPrioritized&workPool=PickingNotYetPickedHardCapped&workPool=CrossdockNotYetPicked&_workPool=on&workPool=PickingPicked&workPool=PickingPickedInProgress&workPool=PickingPickedInTransit&workPool=PickingPickedRouting&workPool=PickingPickedAtDestination&workPool=Inducted&workPool=RebinBuffered&workPool=Sorted&workPool=GiftWrap&workPool=Packing&workPool=Scanned&workPool=ProblemSolving&workPool=ProcessPartial&workPool=SoftwareException&workPool=Crossdock&workPool=PreSort&workPool=TransshipSorted&workPool=Palletized&_workPool=on&_workPool=on&processPath=&minPickPriority=MIN_PRIORITY&shipMethod=&shipOption=&sortCode=&fnSku=';
     // The page Komeil wants the Rodeo title click to open: the same ExSD
     // view, minus the exceptionProcessPath parameter.
     const rodeoPageUrl = () => rodeoUrl();
@@ -1196,7 +1196,7 @@
                     if (resp.status !== 200) { if (!pickState) pickState = {}; pickState.rodeoErr = 'HTTP ' + resp.status; renderPanel(); return; }
                     const total = parsePickTable(slicePickTable(resp.responseText, 'TotalTable'));
                     const toPick = parsePickTable(slicePickTable(resp.responseText, 'PickingNotYetPickedTable'));
-                    if (!total && !toPick) { if (!pickState) pickState = {}; pickState.rodeoErr = 'Empty ' + fcCode() + ': ' + (((resp.responseText || '').match(/<title[^>]*>([^<]*)<\/title>/i) || [])[1] || 'no title').trim().slice(0, 60); renderPanel(); return; }
+                    if (!total && !toPick) { if (!pickState) pickState = {}; pickState.rodeoErr = 'Empty: ' + (((resp.responseText || '').match(/<title[^>]*>([^<]*)<\/title>/i) || [])[1] || 'no title').trim().slice(0, 60); renderPanel(); return; }
                     if (!pickState) pickState = pickData() || {};
                     if (total) pickState.total = total.data;
                     if (toPick) pickState.toPick = toPick.data;
