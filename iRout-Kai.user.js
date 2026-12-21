@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      2.84
+// @version      2.85
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -328,6 +328,20 @@
     }
     function stationCode() { return harvestCodes().station || ''; }
     function fcCode() { const c = harvestCodes(); return c.fc || c.station || ''; }
+    function rodeoCode() { return savedCodes().rodeo || ''; }
+    let rodeoAsked = false;
+    function ensureRodeoCode() {
+        if (rodeoCode() || rodeoAsked) return rodeoCode();
+        rodeoAsked = true;
+        const v = window.prompt('Rodeo site code (from your Rodeo link, after the domain):', '');
+        if (v && /^[A-Za-z]{3}\d$/.test(v.trim())) {
+            const codes = savedCodes(); codes.rodeo = v.trim().toUpperCase();
+            const str = JSON.stringify(codes);
+            try { if (typeof GM_setValue === 'function') GM_setValue(CODES_KEY, str); } catch (e) {}
+            try { localStorage.setItem(CODES_KEY, str); } catch (e) {}
+        }
+        return rodeoCode();
+    }
 
     // ---------- priorities: shared store, fed by the printed slips ----------
     function saveMap(store) {
@@ -1080,7 +1094,7 @@
     // once a minute while the board is open, cached like the other boxes.
     const PICK_KEY = 'irout.pick.v2';
     const PICK_PATHS = { floor: 'PPSingleFloorSSD', op: 'PPSingleOPSSD', wrap: 'PPSingleWrap' };
-    const rodeoUrl = () => 'https://rodeo-iad.amazon.com/' + stationCode() + '/ExSD?yAxis=PROCESS_PATH&zAxis=WORK_POOL&shipmentTypes=ALL&exSDRange.quickRange=PLUS_MINUS_1_DAY&exSDRange.dailyStart=07%3A00&exSDRange.dailyEnd=19%3A00&giftOption=ALL&fulfillmentServiceClass=ALL&fracs=NON_FRACS&isEulerExSDMiss=ALL&isEulerPromiseMiss=ALL&isEulerUpgraded=ALL&isReactiveTransfer=ALL&workPool=PredictedCharge&workPool=PlannedShipment&_workPool=on&workPool=ReadyToPick&workPool=ReadyToPickHardCapped&workPool=ReadyToPickUnconstrained&workPool=PickingNotYetPicked&workPool=PickingNotYetPickedPrioritized&workPool=PickingNotYetPickedNotPrioritized&workPool=PickingNotYetPickedHardCapped&workPool=CrossdockNotYetPicked&_workPool=on&workPool=PickingPicked&workPool=PickingPickedInProgress&workPool=PickingPickedInTransit&workPool=PickingPickedRouting&workPool=PickingPickedAtDestination&workPool=Inducted&workPool=RebinBuffered&workPool=Sorted&workPool=GiftWrap&workPool=Packing&workPool=Scanned&workPool=ProblemSolving&workPool=ProcessPartial&workPool=SoftwareException&workPool=Crossdock&workPool=PreSort&workPool=TransshipSorted&workPool=Palletized&_workPool=on&_workPool=on&processPath=&minPickPriority=MIN_PRIORITY&shipMethod=&shipOption=&sortCode=&fnSku=';
+    const rodeoUrl = () => 'https://rodeo-iad.amazon.com/' + (rodeoCode() || stationCode()) + '/ExSD?yAxis=PROCESS_PATH&zAxis=WORK_POOL&shipmentTypes=ALL&exSDRange.quickRange=PLUS_MINUS_1_DAY&exSDRange.dailyStart=07%3A00&exSDRange.dailyEnd=19%3A00&giftOption=ALL&fulfillmentServiceClass=ALL&fracs=NON_FRACS&isEulerExSDMiss=ALL&isEulerPromiseMiss=ALL&isEulerUpgraded=ALL&isReactiveTransfer=ALL&workPool=PredictedCharge&workPool=PlannedShipment&_workPool=on&workPool=ReadyToPick&workPool=ReadyToPickHardCapped&workPool=ReadyToPickUnconstrained&workPool=PickingNotYetPicked&workPool=PickingNotYetPickedPrioritized&workPool=PickingNotYetPickedNotPrioritized&workPool=PickingNotYetPickedHardCapped&workPool=CrossdockNotYetPicked&_workPool=on&workPool=PickingPicked&workPool=PickingPickedInProgress&workPool=PickingPickedInTransit&workPool=PickingPickedRouting&workPool=PickingPickedAtDestination&workPool=Inducted&workPool=RebinBuffered&workPool=Sorted&workPool=GiftWrap&workPool=Packing&workPool=Scanned&workPool=ProblemSolving&workPool=ProcessPartial&workPool=SoftwareException&workPool=Crossdock&workPool=PreSort&workPool=TransshipSorted&workPool=Palletized&_workPool=on&_workPool=on&processPath=&minPickPriority=MIN_PRIORITY&shipMethod=&shipOption=&sortCode=&fnSku=';
     // The page Komeil wants the Rodeo title click to open: the same ExSD
     // view, minus the exceptionProcessPath parameter.
     const rodeoPageUrl = () => rodeoUrl();
@@ -1188,6 +1202,7 @@
     }
     function fetchPick() {
         if (typeof GM_xmlhttpRequest !== 'function') return;
+        ensureRodeoCode();
         GM_xmlhttpRequest({
             method: 'GET',
             url: rodeoUrl(),
