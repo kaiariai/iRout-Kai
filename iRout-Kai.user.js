@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      2.73
+// @version      2.74
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -13,6 +13,7 @@
 // @connect      na.ssd-route-sheet-ui.gsf.a2z.com
 // @connect      nominatim.openstreetmap.org
 // @connect      api.open-meteo.com
+// @connect      api.weather.gc.ca
 // @updateURL    https://raw.githubusercontent.com/kaiariai/iRout-Kai/main/iRout-Kai.user.js
 // @downloadURL  https://raw.githubusercontent.com/kaiariai/iRout-Kai/main/iRout-Kai.user.js
 // ==/UserScript==
@@ -1744,11 +1745,64 @@
                     if (resp.status !== 200) return;
                     const cur = JSON.parse(resp.responseText).current;
                     if (!cur) return;
+                    const prev = wxState || {};
                     wxState = {
-                        temp: Math.round(cur.temperature_2m),
-                        feels: Math.round(cur.apparent_temperature),
-                        wind: Math.round(cur.wind_speed_10m),
+                        temp: prev.station ? prev.temp : Math.round(cur.temperature_2m),
+                        feels: prev.station ? prev.feels : Math.round(cur.apparent_temperature),
+                        wind: prev.station ? prev.wind : Math.round(cur.wind_speed_10m),
                         code: cur.weather_code,
+                        station: prev.station || false,
+                    };
+                    writeWx();
+                    renderPanel();
+                } catch (e) {}
+            },
+            onerror: () => {},
+        });
+        fetchStationWeather(lat, lon);
+    }
+    // Measured temperature and wind from the nearest official station;
+    // the model above only supplies the condition animation and fallback.
+    function fetchStationWeather(lat, lon) {
+        const la = parseFloat(lat), lo = parseFloat(lon);
+        if (!isFinite(la) || !isFinite(lo)) return;
+        const bbox = [lo - 0.35, la - 0.25, lo + 0.35, la + 0.25].join(',');
+        GM_xmlhttpRequest({
+            method: 'GET',
+            url: 'https://api.weather.gc.ca/collections/swob-realtime/items?bbox=' + bbox +
+                '&limit=60&f=json&sortby=-obs_date_tm',
+            onload: (resp) => {
+                try {
+                    if (resp.status !== 200) return;
+                    const feats = JSON.parse(resp.responseText).features || [];
+                    let best = null;
+                    feats.forEach((f) => {
+                        const pr = f.properties || {};
+                        const co = f.geometry && f.geometry.coordinates;
+                        if (!co || typeof pr.air_temp !== 'number') return;
+                        const age = Date.now() - Date.parse(pr.obs_date_tm || '');
+                        if (!isFinite(age) || age > 2 * 3600 * 1000) return;
+                        const d = Math.hypot(co[1] - la, (co[0] - lo) * 0.7);
+                        if (!best || d < best.d) best = { d, pr };
+                    });
+                    if (!best) return;
+                    const pr = best.pr;
+                    const temp = pr.air_temp;
+                    let wind = pr.avg_wnd_spd_10m_pst10mts;
+                    if (typeof wind !== 'number') wind = pr.avg_wnd_spd_10m_pst2mts;
+                    if (typeof wind !== 'number') wind = 0;
+                    let feels = temp;
+                    if (temp <= 0 && wind > 4.8) {
+                        feels = 13.12 + 0.6215 * temp - 11.37 * Math.pow(wind, 0.16) +
+                            0.3965 * temp * Math.pow(wind, 0.16);
+                    }
+                    const prev = wxState || {};
+                    wxState = {
+                        temp: Math.round(temp),
+                        feels: Math.round(feels),
+                        wind: Math.round(wind),
+                        code: prev.code,
+                        station: true,
                     };
                     writeWx();
                     renderPanel();
