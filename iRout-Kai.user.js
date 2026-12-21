@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      2.78
+// @version      2.79
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -1193,10 +1193,10 @@
             url: rodeoUrl(),
             onload: (resp) => {
                 try {
-                    if (resp.status !== 200) return;
+                    if (resp.status !== 200) { if (!pickState) pickState = {}; pickState.rodeoErr = 'HTTP ' + resp.status; renderPanel(); return; }
                     const total = parsePickTable(slicePickTable(resp.responseText, 'TotalTable'));
                     const toPick = parsePickTable(slicePickTable(resp.responseText, 'PickingNotYetPickedTable'));
-                    if (!total && !toPick) return;
+                    if (!total && !toPick) { if (!pickState) pickState = {}; pickState.rodeoErr = 'Empty table (' + (resp.responseText || '').length + ')'; renderPanel(); return; }
                     if (!pickState) pickState = pickData() || {};
                     if (total) pickState.total = total.data;
                     if (toPick) pickState.toPick = toPick.data;
@@ -1212,12 +1212,12 @@
                         total: pickLink(total) || (pickState.links && pickState.links.total) || null,
                         cpt: Object.keys(cptLinks).length ? cptLinks : ((pickState.links && pickState.links.cpt) || {}),
                     };
-                    pickState.rodeoTs = Date.now();
+                    pickState.rodeoTs = Date.now(); delete pickState.rodeoErr;
                     writePick();
                     renderPanel();
                 } catch (e) {}
             },
-            onerror: () => {},
+            onerror: () => { if (!pickState) pickState = {}; pickState.rodeoErr = 'Connection error'; renderPanel(); },
         });
         GM_xmlhttpRequest({
             method: 'GET',
@@ -1265,7 +1265,7 @@
             '</div>';
         let body;
         if (!pk || (!pk.total && !pk.toPick)) {
-            body = '<div class="tm-pickhint">Loading pick data...</div>';
+            body = '<div class="tm-pickhint">' + ((pk && pk.rodeoErr) ? 'Rodeo: ' + pk.rodeoErr : 'Loading pick data...') + '</div>';
         } else {
             const labels = {};
             [pk.total, pk.toPick].forEach((data) => {
