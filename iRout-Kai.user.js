@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      2.71
+// @version      2.72
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -245,8 +245,8 @@
         #irout-report-btn { background: none !important; border: none !important; padding: 0 2px !important; cursor: pointer !important; display: inline-flex !important; flex-direction: column !important; align-items: center !important; vertical-align: middle !important; margin-left: 4px !important; line-height: 1 !important; }
         #irout-report-btn .tm-info-r { font-family: Georgia, serif !important; font-style: italic !important; font-weight: 700 !important; font-size: 21px !important; color: #16191f !important; }
         #irout-report-btn img { width: 24px !important; height: 7px !important; margin-top: -3px !important; }
-        .tm-statbox { width: 240px !important; height: 110px !important; flex: none !important; box-sizing: border-box !important; border-radius: 12px !important; padding: 6px 8px !important; background: rgba(255,255,255,0.95) !important; border: 1px solid rgba(22,25,31,0.10) !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; font-family: system-ui, sans-serif !important; color: #16191f !important; order: 1 !important; }
-        .tm-stat-top { display: flex !important; gap: 4px !important; align-items: stretch !important; }
+        .tm-statbox { width: 240px !important; min-height: 110px !important; align-self: stretch !important; flex: none !important; box-sizing: border-box !important; border-radius: 12px !important; padding: 6px 8px !important; background: rgba(255,255,255,0.95) !important; border: 1px solid rgba(22,25,31,0.10) !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; font-family: system-ui, sans-serif !important; color: #16191f !important; order: 1 !important; }
+        .tm-stat-top { display: flex !important; gap: 4px !important; align-items: stretch !important; flex: 1 !important; }
         .tm-stat-side { flex: 1 !important; text-align: center !important; border-radius: 7px !important; padding: 2px 0 !important; background: linear-gradient(160deg, rgba(205,213,225,0.5), rgba(175,186,202,0.5)) !important; border: 1.5px solid rgba(22,25,31,0.12) !important; white-space: nowrap !important; font-weight: 800 !important; position: relative !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.6) !important; display: flex !important; flex-direction: column !important; justify-content: center !important; }
         .tm-stat-mid { flex: 1.05 !important; border-radius: 7px !important; padding: 2px 12px !important; background: linear-gradient(160deg, rgba(205,213,225,0.5), rgba(175,186,202,0.5)) !important; border: 1.5px solid rgba(22,25,31,0.12) !important; white-space: nowrap !important; font-weight: 800 !important; position: relative !important; overflow: hidden !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.6) !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important; }
         .tm-stat-side .tm-sl { font-size: 6.5px !important; letter-spacing: 0.5px !important; color: #3c4654 !important; line-height: 1.25 !important; }
@@ -263,13 +263,13 @@
         @keyframes tmstatspin { to { transform: rotate(360deg); } }
         .tm-stat-cloud { position: absolute !important; top: 1px !important; right: 4px !important; font-size: 11px !important; z-index: 2 !important; pointer-events: none !important; }
         .tm-stat-hat { position: absolute !important; top: -10px !important; right: -7px !important; width: 22px !important; height: 17px !important; transform: rotate(16deg) !important; z-index: 3 !important; filter: drop-shadow(0 2px 3px rgba(22,25,31,0.25)) !important; pointer-events: none !important; }
-        .tm-stat-big { display: flex !important; gap: 4px !important; }
-        .tm-stat-cell { flex: 1 !important; text-align: center !important; border-radius: 7px !important; padding: 2px 0 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 2px 5px rgba(22,25,31,0.15) !important; white-space: nowrap !important; position: relative !important; overflow: hidden !important; }
+        .tm-stat-big { display: flex !important; gap: 4px !important; flex: 1.2 !important; }
+        .tm-stat-cell { flex: 1 !important; display: flex !important; flex-direction: column !important; justify-content: center !important; text-align: center !important; border-radius: 7px !important; padding: 2px 0 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 2px 5px rgba(22,25,31,0.15) !important; white-space: nowrap !important; position: relative !important; overflow: hidden !important; }
         .tm-stat-cell .tm-sl { font-size: 6.5px !important; font-weight: 800 !important; letter-spacing: 0.5px !important; color: #fff !important; text-shadow: 0 1px 3px rgba(0,0,0,0.4) !important; }
         .tm-stat-cell .tm-sv { font-size: 17px !important; font-weight: 800 !important; line-height: 1.1 !important; color: #fff !important; text-shadow: 0 2px 4px rgba(0,0,0,0.45) !important; }
         .tm-stat-line { border: none !important; border-top: 1.5px solid rgba(22,25,31,0.14) !important; margin: 0 !important; }
-        .tm-stat-grid { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 3px !important; }
-        .tm-stat-g { text-align: center !important; border-radius: 6px !important; padding: 1px 0 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 2px 4px rgba(22,25,31,0.13) !important; white-space: nowrap !important; }
+        .tm-stat-grid { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 3px !important; flex: 1 !important; }
+        .tm-stat-g { display: flex !important; flex-direction: column !important; justify-content: center !important; text-align: center !important; border-radius: 6px !important; padding: 1px 0 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 2px 4px rgba(22,25,31,0.13) !important; white-space: nowrap !important; }
         .tm-stat-g .tm-sl { font-size: 6px !important; font-weight: 800 !important; color: #fff !important; text-shadow: 0 1px 3px rgba(0,0,0,0.4) !important; }
         .tm-stat-g .tm-sv { font-size: 10px !important; font-weight: 800 !important; color: #fff !important; text-shadow: 0 2px 4px rgba(0,0,0,0.45) !important; }
         #tm-report-ov { position: fixed !important; inset: 0 !important; background: rgba(15,20,30,0.45) !important; z-index: 99992 !important; display: flex !important; align-items: center !important; justify-content: center !important; font-family: system-ui, sans-serif !important; }
@@ -1760,9 +1760,10 @@
     function fetchWeather() {
         let geo = null;
         try { if (typeof GM_getValue === 'function') geo = JSON.parse(GM_getValue(GEO_KEY, 'null')); } catch (e) {}
-        if (geo && geo.lat && geo.lon) { fetchWeatherAt(geo.lat, geo.lon); return; }
+        const code = siteCode();
+        if (geo && geo.lat && geo.lon && geo.code === code) { fetchWeatherAt(geo.lat, geo.lon); return; }
         if (typeof GM_xmlhttpRequest !== 'function') return;
-        const q = encodeURIComponent('Amazon ' + siteCode());
+        const q = encodeURIComponent('Amazon ' + code);
         GM_xmlhttpRequest({
             method: 'GET',
             url: 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + q,
@@ -1771,7 +1772,7 @@
                     if (resp.status !== 200) return;
                     const arr = JSON.parse(resp.responseText);
                     if (!arr || !arr[0]) return;
-                    const g = { lat: arr[0].lat, lon: arr[0].lon };
+                    const g = { lat: arr[0].lat, lon: arr[0].lon, code };
                     try { if (typeof GM_setValue === 'function') GM_setValue(GEO_KEY, JSON.stringify(g)); } catch (e) {}
                     fetchWeatherAt(g.lat, g.lon);
                 } catch (e) {}
@@ -1798,13 +1799,13 @@
         if (code === undefined || code === null) return 'cloud';
         if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
         if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) return 'rain';
-        if (code === 0 || code === 1) return 'sun';
+        if (code === 0 || code === 1) return 'clear';
         return 'cloud';
     }
     function wxFx(kind) {
         if (kind === 'snow') return '<span class="tm-stat-flake" style="left:14%;font-size:9px;animation-duration:3.6s">❄️</span><span class="tm-stat-flake" style="left:60%;font-size:8px;animation-duration:4.6s;animation-delay:1.5s">❄️</span>';
         if (kind === 'rain') return '<span class="tm-stat-rain" style="left:22%;animation-duration:0.9s"></span><span class="tm-stat-rain" style="left:52%;animation-duration:1.1s;animation-delay:0.4s"></span><span class="tm-stat-rain" style="left:80%;animation-duration:0.8s;animation-delay:0.2s"></span>';
-        if (kind === 'sun') return '<span class="tm-stat-sun">☀️</span>';
+        if (kind === 'clear') return '';
         return '<span class="tm-stat-cloud">☁️</span>';
     }
     function statValue(label) {
@@ -1855,6 +1856,7 @@
             '</div></div>';
     }
     function ensureStatBox(row) {
+        try { row.style.setProperty('align-items', 'stretch', 'important'); } catch (e) {}
         Array.from(row.children).forEach((c) => {
             if (c.id !== PANEL_ID && !c.classList.contains('tm-statbox')) c.style.setProperty('display', 'none', 'important');
         });
