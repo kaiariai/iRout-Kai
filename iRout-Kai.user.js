@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      2.86
+// @version      2.87
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -1918,7 +1918,7 @@
             if (drv) Object.keys(drv).forEach((w) => {
                 (drv[w].times || []).forEach((t) => { if (t.mins === mins) driverMinute = true; });
             });
-            if (Date.now() - wxLastFetch >= 30 * 60 * 1000 || (driverMinute && now.getSeconds() < 60 && Date.now() - wxLastFetch > 60 * 1000)) fetchWeather();
+            if (Date.now() - wxLastFetch >= 5 * 60 * 1000 || (driverMinute && now.getSeconds() < 60 && Date.now() - wxLastFetch > 60 * 1000)) fetchWeather();
         }, 30000);
     }
     function wxKind(code) {
