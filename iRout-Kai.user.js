@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      2.74
+// @version      2.75
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -1139,6 +1139,7 @@
             const rowHtml = tableHtml.slice(rowStart, rowEnd + 5);
             const times = {};
             const links = {};
+            const linkEnds = {};
             const tdRe = /<td[^>]*class="([^"]*)"[^>]*>([\s\S]*?)<\/td>/g;
             let c;
             while ((c = tdRe.exec(rowHtml)) !== null) {
@@ -1154,10 +1155,14 @@
                 if (!value) continue;
                 const end = /RangeEndMillis=(\d+)/.exec(a[1]);
                 if (!end) continue;
-                const label = new Date(parseInt(end[1], 10) - 1)
+                const endMs = parseInt(end[1], 10);
+                if (endMs <= Date.now()) continue;
+                const label = new Date(endMs - 1)
                     .toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Toronto' });
-                times[label] = (times[label] || 0) + value;
-                if (!links[label]) links[label] = absHref(a[1]);
+                if (times[label] !== undefined && linkEnds[label] <= endMs) continue;
+                times[label] = value;
+                linkEnds[label] = endMs;
+                links[label] = absHref(a[1]);
             }
             out.data[key] = times;
             out.links[key] = links;
@@ -1815,7 +1820,7 @@
         let geo = null;
         try { if (typeof GM_getValue === 'function') geo = JSON.parse(GM_getValue(GEO_KEY, 'null')); } catch (e) {}
         const code = siteCode();
-        if (geo && geo.lat && geo.lon && geo.code === code) { fetchWeatherAt(geo.lat, geo.lon); return; }
+        if (geo && geo.lat && geo.lon && (geo.manual || geo.code === code)) { fetchWeatherAt(geo.lat, geo.lon); return; }
         if (typeof GM_xmlhttpRequest !== 'function') return;
         const q = encodeURIComponent('Amazon ' + code);
         GM_xmlhttpRequest({
@@ -1834,8 +1839,31 @@
             onerror: () => {},
         });
     }
+    function askCoords() {
+        let geo = null;
+        try { if (typeof GM_getValue === 'function') geo = JSON.parse(GM_getValue(GEO_KEY, 'null')); } catch (e) {}
+        const cur = geo && geo.manual ? geo.lat + ', ' + geo.lon : '';
+        const input = window.prompt('Coordinates for weather (lat, lon). Stored only on this system:', cur);
+        if (!input) return;
+        const m = input.match(/(-?\d+\.\d+)\s*[, ]\s*(-?\d+\.\d+)/);
+        if (!m) return;
+        const g = { lat: m[1], lon: m[2], manual: true };
+        try { if (typeof GM_setValue === 'function') GM_setValue(GEO_KEY, JSON.stringify(g)); } catch (e) {}
+        wxState = null;
+        fetchWeatherAt(g.lat, g.lon);
+    }
     function ensureWeather() {
         if (wxTimer) return;
+        document.addEventListener('click', (e) => {
+            if (e.target && e.target.closest && e.target.closest('[data-wx-coords]')) askCoords();
+        });
+        let geo0 = null;
+        try { if (typeof GM_getValue === 'function') geo0 = JSON.parse(GM_getValue(GEO_KEY, 'null')); } catch (e) {}
+        if (!geo0 || (!geo0.manual && !geo0.asked)) {
+            const g = Object.assign({}, geo0 || {}, { asked: true });
+            try { if (typeof GM_setValue === 'function') GM_setValue(GEO_KEY, JSON.stringify(g)); } catch (e) {}
+            setTimeout(askCoords, 2500);
+        }
         wxData();
         fetchWeather();
         wxTimer = setInterval(() => {
@@ -1891,7 +1919,7 @@
         return '<div class="tm-statbox">' +
             '<div class="tm-stat-top">' +
                 '<div class="tm-stat-side"><div class="tm-sl">TOTAL</div><div class="tm-sv">' + v('Total Routes') + '</div></div>' +
-                '<div class="tm-stat-mid">' + wxFx(kind) +
+                '<div class="tm-stat-mid" data-wx-coords="1" title="Set coordinates">' + wxFx(kind) +
                     '<div class="tm-stat-temp">' + (wx ? wx.temp + '°' : '–°') + '</div><div class="tm-stat-div"></div>' +
                     '<div class="tm-stat-min"><div>wind <b>' + (wx ? wx.wind : '–') + '</b></div><div>feels <b>' + (wx ? wx.feels + '°' : '–°') + '</b></div></div>' +
                 '</div>' +
@@ -1987,6 +2015,9 @@
         document.body.appendChild(wrap);
         inlineStyles(top, clone);
         const w = Math.ceil(wrap.scrollWidth), h = Math.ceil(wrap.scrollHeight);
+        wrap.style.position = 'static';
+        wrap.style.left = 'auto';
+        wrap.style.width = w + 'px';
         const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '">' +
             '<foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">' +
             new XMLSerializer().serializeToString(wrap) + '</div></foreignObject></svg>';
