@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      2.79
+// @version      2.80
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -1196,7 +1196,7 @@
                     if (resp.status !== 200) { if (!pickState) pickState = {}; pickState.rodeoErr = 'HTTP ' + resp.status; renderPanel(); return; }
                     const total = parsePickTable(slicePickTable(resp.responseText, 'TotalTable'));
                     const toPick = parsePickTable(slicePickTable(resp.responseText, 'PickingNotYetPickedTable'));
-                    if (!total && !toPick) { if (!pickState) pickState = {}; pickState.rodeoErr = 'Empty table (' + (resp.responseText || '').length + ')'; renderPanel(); return; }
+                    if (!total && !toPick) { if (!pickState) pickState = {}; pickState.rodeoErr = 'Empty: ' + (((resp.responseText || '').match(/<title[^>]*>([^<]*)<\/title>/i) || [])[1] || 'no title').trim().slice(0, 60); renderPanel(); return; }
                     if (!pickState) pickState = pickData() || {};
                     if (total) pickState.total = total.data;
                     if (toPick) pickState.toPick = toPick.data;
