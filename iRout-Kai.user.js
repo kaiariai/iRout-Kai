@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      2.88
+// @version      2.89
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -2049,6 +2049,9 @@
         const wrap = document.createElement('div');
         wrap.style.cssText = 'position:fixed;left:-99999px;top:0;background:#fff;padding:16px;font-family:system-ui,sans-serif;color:#16191f;';
         const clone = top.cloneNode(true);
+        wrap.appendChild(clone);
+        document.body.appendChild(wrap);
+        inlineStyles(top, clone);
         clone.querySelectorAll('#tm-tour,#tm-report-ov').forEach((e) => e.remove());
         clone.querySelectorAll('div,span,a,button').forEach((e) => {
             const t = (e.textContent || '').trim();
@@ -2057,23 +2060,23 @@
         });
         const panelClone = clone.querySelector('#tm-panel');
         if (panelClone) {
-            const rbox = document.createElement('div');
-            rbox.className = 'tm-box';
-            rbox.innerHTML = '<span class="tm-drvtitle">Report</span>' +
-                REPORT_FIELDS.map((f) => '<div class="tm-itemrow"><b>' + f.name + '</b>' +
-                    '<span class="tm-ipill tm-ipill-purple">' + escHtml(vals[f.id] || '—') + '</span></div>').join('') +
+            const srcBox = panelClone.querySelector('.tm-box');
+            const rbox = srcBox ? srcBox.cloneNode(false) : document.createElement('div');
+            const title = panelClone.querySelector('.tm-drvtitle');
+            const row = panelClone.querySelector('.tm-itemrow');
+            const pill = panelClone.querySelector('.tm-ipill');
+            rbox.innerHTML = '<span' + (title ? ' style="' + title.getAttribute('style') + '"' : '') + '>Report</span>' +
+                REPORT_FIELDS.map((f) => '<div' + (row ? ' style="' + row.getAttribute('style') + '"' : '') + '><b>' + f.name + '</b>' +
+                    '<span' + (pill ? ' style="' + pill.getAttribute('style') + '"' : '') + '>' + escHtml(vals[f.id] || '—') + '</span></div>').join('') +
                 (vals.comment ? '<div style="margin-top:6px;background:#f4f6f9;border-radius:8px;padding:6px 8px;font-size:12px;white-space:pre-wrap">' + escHtml(vals.comment) + '</div>' : '');
             panelClone.appendChild(rbox);
+        } else {
+            const foot = document.createElement('div');
+            foot.style.cssText = 'margin-top:14px;font-size:13px;';
+            foot.innerHTML = REPORT_FIELDS.map((f) => '<span><b>' + f.name + ':</b> ' + escHtml(vals[f.id] || '—') + '</span> ').join('') +
+                (vals.comment ? '<div style="margin-top:8px;background:#f4f6f9;border-radius:8px;padding:8px 10px;white-space:pre-wrap">' + escHtml(vals.comment) + '</div>' : '');
+            wrap.appendChild(foot);
         }
-        wrap.appendChild(clone);
-        const foot = document.createElement('div');
-        foot.style.cssText = 'margin-top:14px;font-size:13px;';
-        foot.innerHTML = '<div style="display:flex;gap:20px;flex-wrap:wrap">' +
-            REPORT_FIELDS.map((f) => '<span><b>' + f.name + ':</b> ' + escHtml(vals[f.id] || '—') + '</span>').join('') + '</div>' +
-            (vals.comment ? '<div style="margin-top:8px;background:#f4f6f9;border-radius:8px;padding:8px 10px;white-space:pre-wrap">' + escHtml(vals.comment) + '</div>' : '');
-        if (!panelClone) wrap.appendChild(foot);
-        document.body.appendChild(wrap);
-        inlineStyles(top, clone);
         const w = Math.ceil(wrap.scrollWidth), h = Math.ceil(wrap.scrollHeight);
         wrap.style.position = 'static';
         wrap.style.left = 'auto';
