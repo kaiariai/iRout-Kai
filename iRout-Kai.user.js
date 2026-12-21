@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      2.77
+// @version      2.78
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -1092,7 +1092,14 @@
         try { localStorage.setItem(PICK_KEY, JSON.stringify(pickState)); } catch (e) {}
     }
     function pickData() {
-        if (pickState) return pickState;
+        if (pickState) {
+            if (Date.now() - (pickState.rodeoTs || 0) > 5 * 60 * 1000) {
+                const stale = Object.assign({}, pickState);
+                delete stale.total; delete stale.toPick;
+                return stale;
+            }
+            return pickState;
+        }
         let v = null;
         try { if (typeof GM_getValue === 'function') v = GM_getValue(PICK_KEY, null); } catch (e) {}
         if (!v) { try { v = localStorage.getItem(PICK_KEY); } catch (e) {} }
@@ -1205,6 +1212,7 @@
                         total: pickLink(total) || (pickState.links && pickState.links.total) || null,
                         cpt: Object.keys(cptLinks).length ? cptLinks : ((pickState.links && pickState.links.cpt) || {}),
                     };
+                    pickState.rodeoTs = Date.now();
                     writePick();
                     renderPanel();
                 } catch (e) {}
