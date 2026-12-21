@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      2.85
+// @version      2.86
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -1202,7 +1202,28 @@
     }
     function fetchPick() {
         if (typeof GM_xmlhttpRequest !== 'function') return;
-        ensureRodeoCode();
+        if (!rodeoCode()) {
+            fetch('https://logistics.amazon.com/flex/api/getOpRegions', { credentials: 'include', headers: { 'x-requested-with': 'XMLHttpRequest' } })
+                .then((r) => r.json())
+                .then((regions) => {
+                    let said = null;
+                    try { if (typeof GM_getValue === 'function') said = GM_getValue('irout.said.v1', null); } catch (e) {}
+                    const areas = [];
+                    (regions || []).forEach((rg) => (rg.basicServiceAreas || []).forEach((a) => areas.push(a)));
+                    const mine = areas.find((a) => said && a.serviceAreaID === said) ||
+                        areas.find((a) => a.defaultStationCode && a.defaultStationCode === stationCode());
+                    const m = mine && /\(([A-Z]{3}\d)\/([A-Z]{3}\d)\)/.exec(mine.serviceAreaName || '');
+                    if (m) {
+                        const codes = savedCodes(); codes.rodeo = m[2];
+                        const str = JSON.stringify(codes);
+                        try { if (typeof GM_setValue === 'function') GM_setValue(CODES_KEY, str); } catch (e) {}
+                        try { localStorage.setItem(CODES_KEY, str); } catch (e) {}
+                    } else ensureRodeoCode();
+                    if (rodeoCode()) fetchPick();
+                })
+                .catch(() => { ensureRodeoCode(); });
+            return;
+        }
         GM_xmlhttpRequest({
             method: 'GET',
             url: rodeoUrl(),
