@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      2.95
+// @version      2.96
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -2064,7 +2064,7 @@
             const row = panelClone.querySelector('.tm-itemrow');
             const pill = panelClone.querySelector('.tm-ipill');
             rbox.innerHTML = '<span' + (title ? ' style="' + title.getAttribute('style') + '"' : '') + '>Report</span>' +
-                REPORT_FIELDS.map((f) => '<div' + (row ? ' style="' + row.getAttribute('style') + ';gap:12px"' : '') + '><b>' + f.name + '</b>' +
+                REPORT_FIELDS.map((f) => '<div' + (row ? ' style="' + row.getAttribute('style') + ';gap:12px;width:auto;height:auto"' : '') + '><b>' + f.name + '</b>' +
                     '<span' + (pill ? ' style="' + pill.getAttribute('style') + ';white-space:nowrap;width:auto;height:auto"' : '') + '>' + escHtml(vals[f.id] || '—') + '</span></div>').join('') +
                 (vals.comment ? '<div style="margin-top:6px;background:#f4f6f9;border-radius:8px;padding:6px 8px;font-size:12px;white-space:pre-wrap">' + escHtml(vals.comment) + '</div>' : '');
             panelClone.appendChild(rbox);
@@ -2072,7 +2072,7 @@
             if (statClone) panelClone.insertBefore(statClone, panelClone.firstChild);
             const kids = Array.from(panelClone.children);
             kids.forEach((k, i) => { k.style.setProperty('order', String(i), 'important'); });
-            const rowW = kids.slice(0, 4).reduce((a, k) => a + k.offsetWidth, 0) + 18;
+            const rowW = kids.slice(0, 4).reduce((a, k) => a + k.offsetWidth, 0) + 30;
             panelClone.style.cssText += ';position:static !important;display:flex !important;flex-wrap:wrap !important;width:' + rowW + 'px !important;height:auto !important;margin:10px 0;align-items:stretch;';
             const tblClone = clone.querySelector('.tm-compact-table') || clone.querySelector('table');
             if (tblClone && tblClone.parentElement) tblClone.parentElement.insertBefore(panelClone, tblClone);
