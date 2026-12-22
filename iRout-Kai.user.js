@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      2.91
+// @version      2.93
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -2068,9 +2068,14 @@
                     '<span' + (pill ? ' style="' + pill.getAttribute('style') + ';white-space:nowrap"' : '') + '>' + escHtml(vals[f.id] || '—') + '</span></div>').join('') +
                 (vals.comment ? '<div style="margin-top:6px;background:#f4f6f9;border-radius:8px;padding:6px 8px;font-size:12px;white-space:pre-wrap">' + escHtml(vals.comment) + '</div>' : '');
             panelClone.appendChild(rbox);
-            panelClone.style.flexWrap = 'wrap';
-            panelClone.style.width = '760px';
-            panelClone.style.height = 'auto';
+            const statClone = clone.querySelector('.tm-statbox');
+            if (statClone) panelClone.insertBefore(statClone, panelClone.firstChild);
+            const kids = Array.from(panelClone.children);
+            const rowW = kids.slice(0, 4).reduce((a, k) => a + k.offsetWidth, 0) + 18;
+            panelClone.style.cssText += ';position:static;display:flex;flex-wrap:wrap;width:' + rowW + 'px;height:auto;margin:10px 0;align-items:stretch;';
+            const tblClone = clone.querySelector('.tm-compact-table') || clone.querySelector('table');
+            if (tblClone && tblClone.parentElement) tblClone.parentElement.insertBefore(panelClone, tblClone);
+            else wrap.appendChild(panelClone);
         }
         const foot = document.createElement('div');
         foot.style.cssText = 'margin-top:14px;font-size:13px;';
