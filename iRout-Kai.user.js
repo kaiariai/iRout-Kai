@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      2.98
+// @version      2.99
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -128,7 +128,7 @@
         #irout-info .tm-info-i { font-family: Georgia, serif !important; font-style: italic !important; font-weight: 700 !important; font-size: 21px !important; color: #16191f !important; }
         #irout-info img { width: 24px !important; height: 7px !important; margin-top: -3px !important; }
         #tm-tour { position: fixed !important; inset: 0 !important; background: rgba(15,20,30,0.45) !important; z-index: 99990 !important; display: flex !important; align-items: flex-end !important; justify-content: center !important; font-family: system-ui, sans-serif !important; }
-        .tm-tour-card { position: relative !important; background: #fff !important; border-radius: 14px !important; padding: 16px 18px !important; margin: 0 12px 26px !important; max-width: 420px !important; width: 100% !important; box-shadow: 0 10px 30px rgba(0,0,0,0.30) !important; color: #16191f !important; }
+        .tm-tour-card { position: relative !important; background: #fff !important; border-radius: 14px !important; padding: 16px 18px !important; margin: 26px 12px !important; max-width: 420px !important; width: 100% !important; box-shadow: 0 10px 30px rgba(0,0,0,0.30) !important; color: #16191f !important; }
         .tm-tour-card h3 { margin: 0 0 4px !important; font-size: 16px !important; }
         .tm-tour-card p { margin: 0 !important; font-size: 13px !important; line-height: 1.65 !important; color: #3c4450 !important; }
         .tm-tour-x { position: absolute !important; top: 8px !important; right: 12px !important; color: #8a93a1 !important; font-size: 18px !important; cursor: pointer !important; line-height: 1 !important; }
@@ -1621,8 +1621,8 @@
     };
     const TOUR_STEPS = [
         { target: 'chips',
-          fa: ['چیپ‌های روت‌ها', 'روی هر مربع، اسم روت و تعداد آیتم‌ها همیشه دیده می‌شود؛ نیازی به نگه داشتن موس نیست. عدد اول پراریتی است و عدد دوم تعداد آیتم. رنگ مربع وضعیت روت را نشان می‌دهد: زرد در حال انجام، نارنجی اختصاص‌یافته، آبی آماده، سبز حرکت‌کرده و خاکستری تمام‌شده.'],
-          en: ['Route chips', 'Every square always shows the route name and its item count, no hovering needed. The first number is the priority, the second is the item count. The colour shows the route status: yellow in progress, orange assigned, blue staged, green departed, grey finished.'],
+          fa: ['چیپ‌های روت‌ها', 'روی هر مربع، اسم روت و تعداد آیتم‌ها همیشه دیده می‌شود؛ نیازی به نگه داشتن موس نیست. عدد اول پراریتی است و عدد دوم تعداد آیتم. رنگ مربع وضعیت روت را نشان می‌دهد: زرد در حال انجام، نارنجی اختصاص‌یافته، آبی آماده، سبز حرکت‌کرده و خاکستری تمام‌شده. روت زرد فقط پراریتی و روت حرکت‌کرده فقط تعداد نشان می‌دهد.'],
+          en: ['Route chips', 'Every square always shows the route name and its item count, no hovering needed. The first number is the priority, the second is the item count. The colour shows the route status: yellow in progress, orange assigned, blue staged, green departed, grey finished. Yellow shows priority only and departed shows count only.'],
           fr: ['Étiquettes des routes', 'Chaque carré affiche toujours le nom de la route et son nombre d’articles, sans survol. Le premier nombre est la priorité, le second le nombre d’articles. La couleur indique le statut : jaune en cours, orange assignée, bleu prêt, vert parti, gris terminé.'],
           hi: ['रूट चिप्स', 'हर वर्ग पर रूट का नाम और आइटम संख्या हमेशा दिखती है, होवर की ज़रूरत नहीं। पहला अंक प्राथमिकता है, दूसरा आइटम संख्या। रंग स्थिति बताता है: पीला चल रहा है, नारंगी सौंपा गया, नीला तैयार, हरा रवाना, ग्रे समाप्त।'],
           ar: ['بطاقات المسارات', 'يُظهر كل مربع دائمًا اسم المسار وعدد العناصر، دون الحاجة إلى التمرير. الرقم الأول هو الأولوية والثاني عدد العناصر. يدل اللون على الحالة: أصفر قيد التنفيذ، برتقالي مُسند، أزرق جاهز، أخضر غادر، رمادي منتهٍ.'],
