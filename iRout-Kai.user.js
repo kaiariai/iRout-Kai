@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      2.93
+// @version      2.94
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -2071,6 +2071,7 @@
             const statClone = clone.querySelector('.tm-statbox');
             if (statClone) panelClone.insertBefore(statClone, panelClone.firstChild);
             const kids = Array.from(panelClone.children);
+            kids.forEach((k, i) => { k.style.order = String(i); });
             const rowW = kids.slice(0, 4).reduce((a, k) => a + k.offsetWidth, 0) + 18;
             panelClone.style.cssText += ';position:static;display:flex;flex-wrap:wrap;width:' + rowW + 'px;height:auto;margin:10px 0;align-items:stretch;';
             const tblClone = clone.querySelector('.tm-compact-table') || clone.querySelector('table');
@@ -2083,7 +2084,7 @@
             REPORT_FIELDS.map((f) => '<span><b>' + f.name + ':</b> ' + escHtml(vals[f.id] || '—') + '</span>').join('') + '</div>' +
             (vals.comment ? '<div style="margin-top:8px;background:#f4f6f9;border-radius:8px;padding:8px 10px;white-space:pre-wrap">' + escHtml(vals.comment) + '</div>' : '');
         if (!panelClone) wrap.appendChild(foot);
-        const w = Math.ceil(wrap.scrollWidth), h = Math.ceil(wrap.scrollHeight);
+        const w = Math.ceil(Math.max(wrap.scrollWidth, clone.scrollWidth)), h = Math.ceil(Math.max(wrap.scrollHeight, clone.scrollHeight));
         wrap.style.position = 'static';
         wrap.style.left = 'auto';
         wrap.style.width = w + 'px';
