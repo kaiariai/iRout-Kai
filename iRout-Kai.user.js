@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      2.97
+// @version      2.98
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -1628,6 +1628,14 @@
           ar: ['بطاقات المسارات', 'يُظهر كل مربع دائمًا اسم المسار وعدد العناصر، دون الحاجة إلى التمرير. الرقم الأول هو الأولوية والثاني عدد العناصر. يدل اللون على الحالة: أصفر قيد التنفيذ، برتقالي مُسند، أزرق جاهز، أخضر غادر، رمادي منتهٍ.'],
           es: ['Etiquetas de rutas', 'Cada cuadrado muestra siempre el nombre de la ruta y su cantidad de artículos, sin pasar el ratón. El primer número es la prioridad y el segundo la cantidad. El color indica el estado: amarillo en curso, naranja asignada, azul lista, verde salida, gris terminada.'],
           de: ['Routen-Chips', 'Jedes Quadrat zeigt immer den Routennamen und die Artikelzahl, ganz ohne Darüberfahren. Die erste Zahl ist die Priorität, die zweite die Artikelzahl. Die Farbe zeigt den Status: Gelb in Arbeit, Orange zugewiesen, Blau bereit, Grün abgefahren, Grau fertig.'] },
+        { target: 'stat',
+          fa: ['باکس آمار', 'کل روت‌ها، دما و باد و تاریخ بالا؛ Departed و Staged وسط؛ At Risk و In Prog. و Stowed و Assigned پایین. روی باکس دما کلیک کنید تا مختصات هوا را ببینید یا عوض کنید.'],
+          en: ['Overview box', 'Total routes, temperature, wind and date on top; Departed and Staged in the middle; At Risk, In Prog., Stowed and Assigned below. Click the temperature box to view or change the weather coordinates.'],
+          fr: ['Boîte aperçu', 'Total des routes, température, vent et date en haut ; Departed et Staged au milieu ; At Risk, In Prog., Stowed et Assigned en bas. Cliquez sur la température pour voir ou changer les coordonnées météo.'],
+          hi: ['Overview बॉक्स', 'ऊपर कुल रूट, तापमान, हवा और तारीख; बीच में Departed और Staged; नीचे At Risk, In Prog., Stowed और Assigned। मौसम निर्देशांक देखने या बदलने के लिए तापमान बॉक्स पर क्लिक करें।'],
+          ar: ['صندوق النظرة العامة', 'إجمالي المسارات والحرارة والرياح والتاريخ في الأعلى؛ Departed وStaged في الوسط؛ At Risk وIn Prog. وStowed وAssigned في الأسفل. انقر صندوق الحرارة لعرض إحداثيات الطقس أو تغييرها.'],
+          es: ['Caja de resumen', 'Total de rutas, temperatura, viento y fecha arriba; Departed y Staged en el medio; At Risk, In Prog., Stowed y Assigned abajo. Haz clic en la temperatura para ver o cambiar las coordenadas del clima.'],
+          de: ['Übersichts-Box', 'Routen gesamt, Temperatur, Wind und Datum oben; Departed und Staged in der Mitte; At Risk, In Prog., Stowed und Assigned unten. Klicken Sie auf die Temperatur, um die Wetter-Koordinaten zu sehen oder zu ändern.'] },
         { target: 'box0',
           fa: ['باکس Rodeo', 'عددهای پیک به تفکیک ساعت CPT و مسیر Floor و OP و Wrap. نیمه کرمی یعنی باقی‌مانده برای پیک و نیمه مشکی یعنی کل. روی Left یا Total یا ساعت CPT کلیک کنید تا لیست آیتم‌ها باز شود. روی تایتل Rodeo هم صفحه اصلی باز می‌شود.'],
           en: ['Rodeo box', 'Pick counts by CPT time and by Floor, OP and Wrap path. The cream half is what is left to pick, the black half is the total. Click Left, Total or a CPT time to open the item list. Clicking the Rodeo title opens the main page.'],
@@ -1667,7 +1675,15 @@
           hi: ['Priority Counter बॉक्स', 'हर प्राथमिकता संख्या के लिए कितने तैयार रूट हैं। बाकी देखने के लिए बगल में स्क्रॉल करें।'],
           ar: ['صندوق Priority Counter', 'عدد المسارات الجاهزة لكل رقم أولوية. مرّر أفقيًا لرؤية الباقي.'],
           es: ['Caja Priority Counter', 'Cuántas rutas listas hay por cada número de prioridad. Desplázate de lado para ver el resto.'],
-          de: ['Priority-Counter-Box', 'Wie viele bereitgestellte Routen es pro Prioritätsnummer gibt. Seitlich scrollen für den Rest.'] }
+          de: ['Priority-Counter-Box', 'Wie viele bereitgestellte Routen es pro Prioritätsnummer gibt. Seitlich scrollen für den Rest.'] },
+        { target: 'report',
+          fa: ['دکمه Report', 'با R کنار Overview فرم گزارش باز می‌شود: Free Disch و PS و WIP و RTS و کامنت. Create report عکس گزارش را کپی می‌کند.'],
+          en: ['Report button', 'The R beside Overview opens the report form: Free Disch, PS, WIP, RTS and a comment. Create report copies the report image.'],
+          fr: ['Bouton Report', 'Le R à côté de Overview ouvre le formulaire : Free Disch, PS, WIP, RTS et un commentaire. Create report copie l’image du rapport.'],
+          hi: ['Report बटन', 'Overview के पास R रिपोर्ट फ़ॉर्म खोलता है: Free Disch, PS, WIP, RTS और टिप्पणी। Create report रिपोर्ट छवि कॉपी करता है।'],
+          ar: ['زر Report', 'يفتح R بجانب Overview نموذج التقرير: Free Disch وPS وWIP وRTS وتعليق. Create report ينسخ صورة التقرير.'],
+          es: ['Botón Report', 'La R junto a Overview abre el formulario: Free Disch, PS, WIP, RTS y un comentario. Create report copia la imagen del informe.'],
+          de: ['Report-Knopf', 'Das R neben Overview öffnet das Formular: Free Disch, PS, WIP, RTS und Kommentar. Create report kopiert das Berichtsbild.'] }
     ];
     let tourLang = null, tourStep = -1;
     function tourTargetEl(kind) {
@@ -1676,6 +1692,8 @@
             const b = document.querySelector('.html-tooltip');
             return b ? b.closest('table') : null;
         }
+        if (kind === 'stat') return document.querySelector('.tm-statbox');
+        if (kind === 'report') return document.getElementById('irout-report-btn');
         if (!panel) return null;
         if (kind === 'recall') return panel.children[1] || null;
         return panel.children[parseInt(kind.slice(3), 10)] || null;
@@ -1716,6 +1734,7 @@
             }
             const dots = TOUR_STEPS.map((s2, i) =>
                 '<span class="tm-tour-dot' + (i === tourStep ? ' on' : '') + '"></span>').join('');
+            ov.style.setProperty('align-items', step.target === 'chips' ? 'flex-start' : 'flex-end', 'important');
             ov.innerHTML = '<div class="tm-tour-card"' + (lang.rtl ? ' dir="rtl"' : '') + '>' +
                 '<span class="tm-tour-x" data-tour-close="1">&times;</span>' +
                 '<div class="tm-tour-step">' + ui.step.replace('{a}', tourStep + 1).replace('{b}', TOUR_STEPS.length) + '</div>' +
