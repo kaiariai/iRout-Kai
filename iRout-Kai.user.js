@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      3.08
+// @version      3.09
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -2075,7 +2075,7 @@
             clone.style.width = r.width + 'px';
             clone.style.height = r.height + 'px';
             clone.style.flex = 'none';
-            const down = (box.classList.contains('tm-statbox') || box.classList.contains('tm-drvbox')) ? r.height / 2 : 0;
+            const down = (box.classList.contains('tm-statbox') || box.classList.contains('tm-drvbox')) ? r.height : 0;
             clone.style.transform = 'translateY(' + down + 'px) scale(' + sc + ')';
             ov.innerHTML = '';
             ov.appendChild(clone);
