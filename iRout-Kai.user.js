@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      3.05
+// @version      3.06
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -2067,18 +2067,23 @@
         if (!box || e.target.closest('#tm-zoom')) return;
         const ov = document.createElement('div');
         ov.id = 'tm-zoom';
-        const clone = box.cloneNode(true);
         const r = box.getBoundingClientRect();
-        clone.style.width = r.width + 'px';
-        clone.style.height = r.height + 'px';
-        clone.style.flex = 'none';
+        const holder = document.createElement('div');
+        holder.style.cssText = 'width:' + r.width + 'px;height:' + r.height + 'px;flex:none;';
+        box.parentNode.insertBefore(holder, box);
+        const oldStyle = box.getAttribute('style') || '';
+        box.style.width = r.width + 'px';
+        box.style.height = r.height + 'px';
+        box.style.flex = 'none';
         const sc = Math.min(2.2, (window.innerWidth * 0.92) / r.width, (window.innerHeight * 0.92) / r.height);
-        clone.style.transform = 'scale(' + sc + ')';
-        ov.appendChild(clone);
-        ov.addEventListener('click', () => ov.remove());
+        box.style.transform = 'scale(' + sc + ')';
+        ov.appendChild(box);
+        const close = () => { box.setAttribute('style', oldStyle); holder.replaceWith(box); ov.remove(); };
+        ov._close = close;
+        ov.addEventListener('click', (ev) => { if (ev.target === ov) close(); });
         document.body.appendChild(ov);
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const z = document.getElementById('tm-zoom'); if (z) z.remove(); } });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const z = document.getElementById('tm-zoom'); if (z && z._close) z._close(); } });
     function reportImage(vals) {
         const hov = Array.from(document.querySelectorAll('h1,h2,h3,h4,div,span'))
             .find((e) => e.children.length === 0 && (e.textContent || '').trim() === 'Overview');
