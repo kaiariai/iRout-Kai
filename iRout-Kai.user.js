@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      3.06
+// @version      3.07
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -2068,19 +2068,30 @@
         const ov = document.createElement('div');
         ov.id = 'tm-zoom';
         const r = box.getBoundingClientRect();
-        const holder = document.createElement('div');
-        holder.style.cssText = 'width:' + r.width + 'px;height:' + r.height + 'px;flex:none;';
-        box.parentNode.insertBefore(holder, box);
-        const oldStyle = box.getAttribute('style') || '';
-        box.style.width = r.width + 'px';
-        box.style.height = r.height + 'px';
-        box.style.flex = 'none';
         const sc = Math.min(2.2, (window.innerWidth * 0.92) / r.width, (window.innerHeight * 0.92) / r.height);
-        box.style.transform = 'scale(' + sc + ')';
-        ov.appendChild(box);
-        const close = () => { box.setAttribute('style', oldStyle); holder.replaceWith(box); ov.remove(); };
-        ov._close = close;
-        ov.addEventListener('click', (ev) => { if (ev.target === ov) close(); });
+        const draw = () => {
+            const cur = document.querySelector('.tm-statbox') === box || box.isConnected ? box : document.querySelector('.tm-drvbox');
+            const clone = (cur || box).cloneNode(true);
+            clone.style.width = r.width + 'px';
+            clone.style.height = r.height + 'px';
+            clone.style.flex = 'none';
+            clone.style.transform = 'scale(' + sc + ')';
+            ov.innerHTML = '';
+            ov.appendChild(clone);
+            clone.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                const path = [];
+                let n = ev.target;
+                while (n && n !== clone) { path.unshift(Array.from(n.parentNode.children).indexOf(n)); n = n.parentNode; }
+                let orig = cur || box;
+                for (const i of path) { if (!orig || !orig.children[i]) break; orig = orig.children[i]; }
+                if (orig && orig !== (cur || box)) orig.click();
+                setTimeout(draw, 60);
+            });
+        };
+        draw();
+        ov._close = () => ov.remove();
+        ov.addEventListener('click', (ev) => { if (ev.target === ov) ov.remove(); });
         document.body.appendChild(ov);
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const z = document.getElementById('tm-zoom'); if (z && z._close) z._close(); } });
