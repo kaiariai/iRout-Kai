@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      3.02
+// @version      3.03
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -128,6 +128,8 @@
         #irout-info .tm-info-i { font-family: Georgia, serif !important; font-style: italic !important; font-weight: 700 !important; font-size: 21px !important; color: #16191f !important; }
         #irout-info img { width: 24px !important; height: 7px !important; margin-top: -3px !important; }
         #tm-tour { position: fixed !important; inset: 0 !important; background: rgba(15,20,30,0.45) !important; z-index: 99990 !important; display: flex !important; align-items: flex-end !important; justify-content: center !important; font-family: system-ui, sans-serif !important; }
+        #tm-zoom { position: fixed !important; inset: 0 !important; background: rgba(15,20,30,0.45) !important; backdrop-filter: blur(5px) !important; z-index: 99980 !important; display: flex !important; align-items: center !important; justify-content: center !important; }
+        .tm-drvtitle { cursor: pointer !important; }
         .tm-tour-card { position: relative !important; background: #fff !important; border-radius: 14px !important; padding: 16px 18px !important; margin: 26px 12px !important; max-width: 420px !important; width: 100% !important; box-shadow: 0 10px 30px rgba(0,0,0,0.30) !important; color: #16191f !important; }
         .tm-tour-card h3 { margin: 0 0 4px !important; font-size: 16px !important; }
         .tm-tour-card p { margin: 0 !important; font-size: 13px !important; line-height: 1.65 !important; color: #3c4450 !important; }
@@ -1291,7 +1293,7 @@
         const pickers = (pk && pk.pickers) || [];
         const tip = pickers.length ? pickers.join('\n') : 'No active pickers';
         const head = '<div class="tm-pickhead">' +
-            '<span class="tm-drvtitle tm-clickable" data-pick-home="1" title="Open Rodeo">Rodeo</span>' +
+            '<span class="tm-drvtitle">Rodeo</span>' +
             '<span class="tm-splitpill" title="' + tip.replace(/"/g, '') + '">' +
                 '<span class="tm-split-grey">#picker</span>' +
                 '<span class="tm-split-red">' + (pk && pk.active !== null && pk.active !== undefined ? pk.active : '-') + '</span></span>' +
@@ -1629,7 +1631,7 @@
           es: ['Etiquetas de rutas', 'Cada cuadrado muestra siempre el nombre de la ruta y su cantidad de artículos, sin pasar el ratón. El primer número es la prioridad y el segundo la cantidad. El color indica el estado: amarillo en curso, naranja asignada, azul lista, verde salida, gris terminada.'],
           de: ['Routen-Chips', 'Jedes Quadrat zeigt immer den Routennamen und die Artikelzahl, ganz ohne Darüberfahren. Die erste Zahl ist die Priorität, die zweite die Artikelzahl. Die Farbe zeigt den Status: Gelb in Arbeit, Orange zugewiesen, Blau bereit, Grün abgefahren, Grau fertig.'] },
         { target: 'stat',
-          fa: ['باکس آمار', 'کل روت‌ها، دما و باد و تاریخ بالا؛ Departed و Staged وسط؛ At Risk و In Prog. و Stowed و Assigned پایین. روی باکس دما کلیک کنید تا مختصات هوا را ببینید یا عوض کنید.'],
+          fa: ['باکس آمار', 'کل روت‌ها، دما و باد و تاریخ بالا؛ Departed و Staged وسط؛ At Risk و In Prog. و Stowed و Assigned پایین. روی باکس دما کلیک کنید تا مختصات هوا را ببینید یا عوض کنید. روی هر قسمت دیگر باکس کلیک کنید تا زوم شود.'],
           en: ['Overview box', 'Total routes, temperature, wind and date on top; Departed and Staged in the middle; At Risk, In Prog., Stowed and Assigned below. Click the temperature box to view or change the weather coordinates.'],
           fr: ['Boîte aperçu', 'Total des routes, température, vent et date en haut ; Departed et Staged au milieu ; At Risk, In Prog., Stowed et Assigned en bas. Cliquez sur la température pour voir ou changer les coordonnées météo.'],
           hi: ['Overview बॉक्स', 'ऊपर कुल रूट, तापमान, हवा और तारीख; बीच में Departed और Staged; नीचे At Risk, In Prog., Stowed और Assigned। मौसम निर्देशांक देखने या बदलने के लिए तापमान बॉक्स पर क्लिक करें।'],
@@ -2057,6 +2059,21 @@
         const sc = src.children, dc = dst.children;
         for (let i = 0; i < sc.length && i < dc.length; i++) inlineStyles(sc[i], dc[i]);
     }
+
+    document.addEventListener('click', (e) => {
+        const title = e.target.closest && e.target.closest('.tm-drvtitle');
+        const stat = e.target.closest && e.target.closest('.tm-statbox');
+        const box = title ? title.closest('.tm-box') : (stat && !e.target.closest('.tm-stat-mid') ? stat : null);
+        if (!box || e.target.closest('#tm-zoom')) return;
+        const ov = document.createElement('div');
+        ov.id = 'tm-zoom';
+        const clone = box.cloneNode(true);
+        clone.style.transform = 'scale(2.2)';
+        ov.appendChild(clone);
+        ov.addEventListener('click', () => ov.remove());
+        document.body.appendChild(ov);
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const z = document.getElementById('tm-zoom'); if (z) z.remove(); } });
     function reportImage(vals) {
         const hov = Array.from(document.querySelectorAll('h1,h2,h3,h4,div,span'))
             .find((e) => e.children.length === 0 && (e.textContent || '').trim() === 'Overview');
