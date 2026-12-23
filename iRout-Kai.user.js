@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      3.01
+// @version      3.02
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -2095,6 +2095,7 @@
                     '<span' + (pill ? ' style="' + pill.getAttribute('style') + ';white-space:normal;overflow-wrap:anywhere;width:auto;height:auto"' : '') + '>' + escHtml(vals[f.id] || '—') + '</span></div>').join('') +
                 (vals.comment ? '<div style="margin-top:6px;background:#f4f6f9;border-radius:8px;padding:6px 8px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere">' + escHtml(vals.comment) + '</div>' : '');
             const statClone = clone.querySelector('.tm-statbox');
+            const statRow = statClone ? statClone.parentElement : null;
             const kids = [];
             if (statClone) kids.push(statClone);
             Array.from(panelClone.children).forEach((k) => kids.push(k));
@@ -2118,6 +2119,7 @@
             const row2 = mkRow(kids.slice(4));
             panelClone.appendChild(row1);
             panelClone.appendChild(row2);
+            if (statRow && statRow !== panelClone && !statRow.querySelector('#tm-panel,.tm-statbox,table')) statRow.style.setProperty('display', 'none', 'important');
             // Row 2 (and the whole image) is exactly row 1's width;
             // Report takes whatever width is left in row 2.
             const rowW = row1.scrollWidth;
