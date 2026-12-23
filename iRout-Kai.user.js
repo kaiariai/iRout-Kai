@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      3.00
+// @version      3.01
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -2153,7 +2153,10 @@
         // Final layout first, measure last: changing width/position
         // after measuring is what clipped the routes before.
         wrap.style.width = 'max-content';
-        const w = Math.ceil(wrap.scrollWidth), h = Math.ceil(wrap.scrollHeight);
+        if (panelClone) panelClone.style.setProperty('margin-top', '2px', 'important');
+        const partial = Array.from(clone.querySelectorAll('*')).find((e) => e.children.length === 0 && (e.textContent || '').trim() === 'Partial');
+        const cropW = partial ? Math.ceil(partial.getBoundingClientRect().right - wrap.getBoundingClientRect().left) + 30 : 0;
+        const w = cropW || Math.ceil(wrap.scrollWidth), h = Math.ceil(wrap.scrollHeight);
         wrap.style.width = w + 'px';
         wrap.style.height = h + 'px';
         // Only now un-fix it for serialization; explicit w/h above
