@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      2.99
+// @version      3.00
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -2072,11 +2072,19 @@
         wrap.appendChild(clone);
         document.body.appendChild(wrap);
         inlineStyles(top, clone);
+        // Removals only AFTER inlineStyles: removing earlier shifts the
+        // index pairing and gives siblings the wrong styles.
+        clone.querySelectorAll('div,span,a,button').forEach((e) => {
+            const t = (e.textContent || '').trim();
+            if (t === 'Toggle fullscreen') e.remove();
+            else if (/^Filters:/.test(t) && e.children.length < 8 && !e.querySelector('#tm-panel,.tm-statbox,table')) e.remove();
+        });
         const panelClone = clone.querySelector('#tm-panel');
         if (panelClone) {
             const srcBox = panelClone.querySelector('.tm-box');
             const rbox = srcBox ? srcBox.cloneNode(false) : document.createElement('div');
-            rbox.style.flex = '1 1 auto';
+            rbox.style.flex = '1 1 0';
+            rbox.style.minWidth = '0';
             rbox.style.height = 'auto';
             rbox.style.overflow = 'visible';
             const title = panelClone.querySelector('.tm-drvtitle');
@@ -2086,27 +2094,72 @@
                 REPORT_FIELDS.map((f) => '<div' + (row ? ' style="' + row.getAttribute('style') + ';gap:12px;width:auto;height:auto"' : '') + '><b>' + f.name + '</b>' +
                     '<span' + (pill ? ' style="' + pill.getAttribute('style') + ';white-space:normal;overflow-wrap:anywhere;width:auto;height:auto"' : '') + '>' + escHtml(vals[f.id] || '—') + '</span></div>').join('') +
                 (vals.comment ? '<div style="margin-top:6px;background:#f4f6f9;border-radius:8px;padding:6px 8px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere">' + escHtml(vals.comment) + '</div>' : '');
-            panelClone.appendChild(rbox);
             const statClone = clone.querySelector('.tm-statbox');
-            if (statClone) panelClone.insertBefore(statClone, panelClone.firstChild);
-            const kids = Array.from(panelClone.children);
-            kids.forEach((k, i) => { k.style.setProperty('order', String(i), 'important'); });
-            const rowW = kids.slice(0, 4).reduce((a, k) => a + k.offsetWidth, 0) + 30;
-            panelClone.style.cssText += ';position:static !important;display:flex !important;flex-wrap:wrap !important;width:' + rowW + 'px !important;height:auto !important;margin:10px 0;align-items:stretch;';
+            const kids = [];
+            if (statClone) kids.push(statClone);
+            Array.from(panelClone.children).forEach((k) => kids.push(k));
+            kids.push(rbox);
+            // Deterministic rows, no flex-wrap guessing: 4 on top,
+            // 3 below, Report stretches to the row width.
+            const mkRow = (items) => {
+                const r = document.createElement('div');
+                r.style.cssText = 'display:flex !important;flex-wrap:nowrap !important;gap:6px !important;align-items:stretch !important;margin:0 0 6px 0 !important;';
+                items.forEach((k) => {
+                    k.style.setProperty('order', '0', 'important');
+                    k.style.setProperty('height', 'auto', 'important');
+                    k.style.setProperty('max-height', 'none', 'important');
+                    if (k !== rbox) k.style.setProperty('flex', 'none', 'important');
+                    r.appendChild(k);
+                });
+                return r;
+            };
+            panelClone.innerHTML = '';
+            const row1 = mkRow(kids.slice(0, 4));
+            const row2 = mkRow(kids.slice(4));
+            panelClone.appendChild(row1);
+            panelClone.appendChild(row2);
+            // Row 2 (and the whole image) is exactly row 1's width;
+            // Report takes whatever width is left in row 2.
+            const rowW = row1.scrollWidth;
+            row1.style.setProperty('width', rowW + 'px', 'important');
+            row2.style.setProperty('width', rowW + 'px', 'important');
+            panelClone.dataset.rowW = String(rowW);
+            panelClone.style.cssText += ';position:static !important;display:block !important;width:max-content !important;height:auto !important;max-height:none !important;overflow:visible !important;margin:10px 0 !important;';
             const tblClone = clone.querySelector('.tm-compact-table') || clone.querySelector('table');
             if (tblClone && tblClone.parentElement) tblClone.parentElement.insertBefore(panelClone, tblClone);
             else wrap.appendChild(panelClone);
+            // inlineStyles copied fixed computed heights onto every
+            // ancestor; release them so the routes table below the
+            // two box rows is not clipped out of the image.
+            let anc = panelClone.parentElement;
+            while (anc && anc !== wrap) {
+                anc.style.setProperty('height', 'auto', 'important');
+                anc.style.setProperty('max-height', 'none', 'important');
+                anc.style.setProperty('overflow', 'visible', 'important');
+                anc = anc.parentElement;
+            }
+            if (tblClone) tblClone.style.setProperty('width', '100%', 'important');
         }
+        clone.style.setProperty('height', 'auto', 'important');
+        clone.style.setProperty('max-height', 'none', 'important');
+        clone.style.setProperty('overflow', 'visible', 'important');
+        clone.style.setProperty('width', panelClone && panelClone.dataset.rowW ? panelClone.dataset.rowW + 'px' : 'max-content', 'important');
         const foot = document.createElement('div');
         foot.style.cssText = 'margin-top:14px;font-size:13px;';
         foot.innerHTML = '<div style="display:flex;gap:20px;flex-wrap:wrap">' +
             REPORT_FIELDS.map((f) => '<span><b>' + f.name + ':</b> ' + escHtml(vals[f.id] || '—') + '</span>').join('') + '</div>' +
             (vals.comment ? '<div style="margin-top:8px;background:#f4f6f9;border-radius:8px;padding:8px 10px;white-space:pre-wrap">' + escHtml(vals.comment) + '</div>' : '');
         if (!panelClone) wrap.appendChild(foot);
-        const w = Math.ceil(Math.max(wrap.scrollWidth, clone.scrollWidth)), h = Math.ceil(Math.max(wrap.scrollHeight, clone.scrollHeight));
+        // Final layout first, measure last: changing width/position
+        // after measuring is what clipped the routes before.
+        wrap.style.width = 'max-content';
+        const w = Math.ceil(wrap.scrollWidth), h = Math.ceil(wrap.scrollHeight);
+        wrap.style.width = w + 'px';
+        wrap.style.height = h + 'px';
+        // Only now un-fix it for serialization; explicit w/h above
+        // mean this cannot change the inner layout.
         wrap.style.position = 'static';
         wrap.style.left = 'auto';
-        wrap.style.width = w + 'px';
         const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '">' +
             '<foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">' +
             new XMLSerializer().serializeToString(wrap) + '</div></foreignObject></svg>';
