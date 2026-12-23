@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      3.04
+// @version      3.05
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -2068,7 +2068,12 @@
         const ov = document.createElement('div');
         ov.id = 'tm-zoom';
         const clone = box.cloneNode(true);
-        clone.style.transform = 'scale(2.2)';
+        const r = box.getBoundingClientRect();
+        clone.style.width = r.width + 'px';
+        clone.style.height = r.height + 'px';
+        clone.style.flex = 'none';
+        const sc = Math.min(2.2, (window.innerWidth * 0.92) / r.width, (window.innerHeight * 0.92) / r.height);
+        clone.style.transform = 'scale(' + sc + ')';
         ov.appendChild(clone);
         ov.addEventListener('click', () => ov.remove());
         document.body.appendChild(ov);
