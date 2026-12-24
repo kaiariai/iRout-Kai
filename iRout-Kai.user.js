@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      3.15
+// @version      3.16
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -1760,7 +1760,16 @@
             if (tourStep > 0) { tourStep--; tourRender(); }
         }));
     }
+    function isRoutesOverview() {
+        return !!document.querySelector('.html-tooltip') &&
+            /Total Routes/.test(document.body ? document.body.textContent : '');
+    }
     function ensureInfoButton() {
+        if (!isRoutesOverview()) {
+            const old = document.getElementById('irout-info'); if (old) old.remove();
+            const oldR = document.getElementById('irout-report-btn'); if (oldR) oldR.remove();
+            return;
+        }
         if (document.getElementById('irout-info')) return;
         const hov = Array.from(document.querySelectorAll('h1,h2,h3,h4,div,span'))
             .find((e) => e.children.length === 0 && (e.textContent || '').trim() === 'Overview');
