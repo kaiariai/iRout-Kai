@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      3.10
+// @version      3.11
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -2198,8 +2198,10 @@
         wrap.style.width = 'max-content';
         if (panelClone) panelClone.style.setProperty('margin-top', '2px', 'important');
         const partial = Array.from(clone.querySelectorAll('*')).find((e) => e.children.length === 0 && (e.textContent || '').trim() === 'Partial');
-        const cropW = partial ? Math.ceil(partial.getBoundingClientRect().right - wrap.getBoundingClientRect().left) + 30 : 0;
-        const w = cropW || Math.ceil(wrap.scrollWidth), h = Math.ceil(wrap.scrollHeight);
+        const rowCap = panelClone && panelClone.dataset.rowW ? Number(panelClone.dataset.rowW) + 64 : 0;
+        let cropW = partial ? Math.ceil(partial.getBoundingClientRect().right - clone.getBoundingClientRect().left) + 46 : 0;
+        if (rowCap) cropW = Math.min(cropW || rowCap, rowCap);
+        const w = Math.max(320, cropW || Math.ceil(wrap.scrollWidth)), h = Math.ceil(wrap.scrollHeight);
         wrap.style.width = w + 'px';
         wrap.style.height = h + 'px';
         // Only now un-fix it for serialization; explicit w/h above
