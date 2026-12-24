@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      3.12
+// @version      3.13
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -2182,6 +2182,12 @@
                 anc = anc.parentElement;
             }
             if (tblClone) tblClone.style.setProperty('width', '100%', 'important');
+            if (statRow && statRow !== panelClone && !statRow.contains(panelClone) && !(tblClone && statRow.contains(tblClone))) statRow.style.setProperty('display', 'none', 'important');
+            clone.querySelectorAll('div,section').forEach((e) => {
+                if (e === panelClone || e.contains(panelClone) || (tblClone && e.contains(tblClone))) return;
+                const t = (e.textContent || '').trim();
+                if (!t && e.getBoundingClientRect().height > 24) e.style.setProperty('display', 'none', 'important');
+            });
         }
         clone.style.setProperty('height', 'auto', 'important');
         clone.style.setProperty('max-height', 'none', 'important');
@@ -2198,6 +2204,10 @@
                 e.style.setProperty('padding-bottom', '0', 'important');
             }
         });
+        const brand = document.createElement('div');
+        brand.textContent = 'iRout';
+        brand.style.cssText = 'position:absolute;top:8px;right:18px;font-size:22px;font-weight:800;color:#172554;letter-spacing:.02em;';
+        wrap.appendChild(brand);
         const foot = document.createElement('div');
         foot.style.cssText = 'margin-top:14px;font-size:13px;';
         foot.innerHTML = '<div style="display:flex;gap:20px;flex-wrap:wrap">' +
@@ -2222,7 +2232,7 @@
         wrap.style.height = h + 'px';
         // Only now un-fix it for serialization; explicit w/h above
         // mean this cannot change the inner layout.
-        wrap.style.position = 'static';
+        wrap.style.position = 'relative';
         wrap.style.left = 'auto';
         const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '">' +
             '<foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">' +
