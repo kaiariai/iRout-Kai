@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      3.11
+// @version      3.12
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -2107,7 +2107,7 @@
         while (top && !top.contains(tbl)) top = top.parentElement;
         if (!top) top = document.body;
         const wrap = document.createElement('div');
-        wrap.style.cssText = 'position:fixed;left:-99999px;top:0;background:#fff;padding:16px;font-family:system-ui,sans-serif;color:#16191f;';
+        wrap.style.cssText = 'position:fixed;left:-99999px;top:0;background:#fff;padding:8px 16px;font-family:system-ui,sans-serif;color:#16191f;';
         const clone = top.cloneNode(true);
         clone.querySelectorAll('#tm-tour,#tm-report-ov,#tm-zoom,iframe,video,canvas,script').forEach((e) => e.remove());
         wrap.appendChild(clone);
@@ -2117,7 +2117,7 @@
         // index pairing and gives siblings the wrong styles.
         clone.querySelectorAll('div,span,a,button').forEach((e) => {
             const t = (e.textContent || '').trim();
-            if (t === 'Toggle fullscreen') e.remove();
+            if (t === 'Toggle fullscreen' || t.startsWith('This table provides an overview')) e.remove();
             else if (/^Filters:/.test(t) && e.children.length < 8 && !e.querySelector('#tm-panel,.tm-statbox,table')) e.remove();
         });
         const panelClone = clone.querySelector('#tm-panel');
@@ -2187,6 +2187,17 @@
         clone.style.setProperty('max-height', 'none', 'important');
         clone.style.setProperty('overflow', 'visible', 'important');
         clone.style.setProperty('width', panelClone && panelClone.dataset.rowW ? panelClone.dataset.rowW + 'px' : 'max-content', 'important');
+        clone.style.setProperty('margin-top', '0', 'important');
+        clone.style.setProperty('padding-top', '0', 'important');
+        clone.querySelectorAll('h1,h2,h3,h4,div,span,p').forEach((e) => {
+            const t = (e.textContent || '').trim();
+            if (t === 'Overview' || t.startsWith('Data last updated:')) {
+                e.style.setProperty('margin-top', '0', 'important');
+                e.style.setProperty('margin-bottom', '2px', 'important');
+                e.style.setProperty('padding-top', '0', 'important');
+                e.style.setProperty('padding-bottom', '0', 'important');
+            }
+        });
         const foot = document.createElement('div');
         foot.style.cssText = 'margin-top:14px;font-size:13px;';
         foot.innerHTML = '<div style="display:flex;gap:20px;flex-wrap:wrap">' +
@@ -2197,10 +2208,15 @@
         // after measuring is what clipped the routes before.
         wrap.style.width = 'max-content';
         if (panelClone) panelClone.style.setProperty('margin-top', '2px', 'important');
-        const partial = Array.from(clone.querySelectorAll('*')).find((e) => e.children.length === 0 && (e.textContent || '').trim() === 'Partial');
+        const cloneLeft = clone.getBoundingClientRect().left;
+        const partialRights = Array.from(clone.querySelectorAll('*'))
+            .filter((e) => e.children.length === 0 && (e.textContent || '').trim() === 'Partial')
+            .map((e) => e.getBoundingClientRect().right - cloneLeft)
+            .filter((x) => x > 0 && x < 4000);
         const rowCap = panelClone && panelClone.dataset.rowW ? Number(panelClone.dataset.rowW) + 64 : 0;
-        let cropW = partial ? Math.ceil(partial.getBoundingClientRect().right - clone.getBoundingClientRect().left) + 46 : 0;
-        if (rowCap) cropW = Math.min(cropW || rowCap, rowCap);
+        let cropW = partialRights.length ? Math.ceil(Math.max.apply(null, partialRights)) + 46 : 0;
+        cropW = Math.min(4000, Math.max(rowCap, cropW));
+        clone.style.setProperty('width', (cropW - 32) + 'px', 'important');
         const w = Math.max(320, cropW || Math.ceil(wrap.scrollWidth)), h = Math.ceil(wrap.scrollHeight);
         wrap.style.width = w + 'px';
         wrap.style.height = h + 'px';
