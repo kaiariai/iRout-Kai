@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      3.09
+// @version      3.10
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -2064,7 +2064,7 @@
         const title = e.target.closest && e.target.closest('.tm-drvtitle');
         const stat = e.target.closest && e.target.closest('.tm-statbox');
         const box = title ? title.closest('.tm-box') : (stat && !e.target.closest('.tm-stat-mid') ? stat : null);
-        if (!box || e.target.closest('#tm-zoom')) return;
+        if (!box || e.target.closest('#tm-zoom') || document.getElementById('tm-zoom')) return;
         const ov = document.createElement('div');
         ov.id = 'tm-zoom';
         const r = box.getBoundingClientRect();
@@ -2081,6 +2081,8 @@
             ov.appendChild(clone);
             clone.addEventListener('click', (ev) => {
                 ev.stopPropagation();
+                if (ev.target.closest('.tm-drvtitle')) return;
+                if (clone.classList.contains('tm-statbox') && !ev.target.closest('.tm-stat-mid')) return;
                 const path = [];
                 let n = ev.target;
                 while (n && n !== clone) { path.unshift(Array.from(n.parentNode.children).indexOf(n)); n = n.parentNode; }
@@ -2107,7 +2109,7 @@
         const wrap = document.createElement('div');
         wrap.style.cssText = 'position:fixed;left:-99999px;top:0;background:#fff;padding:16px;font-family:system-ui,sans-serif;color:#16191f;';
         const clone = top.cloneNode(true);
-        clone.querySelectorAll('#tm-tour,#tm-report-ov').forEach((e) => e.remove());
+        clone.querySelectorAll('#tm-tour,#tm-report-ov,#tm-zoom,iframe,video,canvas,script').forEach((e) => e.remove());
         wrap.appendChild(clone);
         document.body.appendChild(wrap);
         inlineStyles(top, clone);
@@ -2211,13 +2213,14 @@
         img.onload = () => {
             try {
                 const canvas = document.createElement('canvas');
-                canvas.width = w * 2; canvas.height = h * 2;
+                const k = Math.min(2, 12000 / w, 12000 / h, Math.sqrt(60000000 / (w * h)));
+                canvas.width = Math.max(1, Math.floor(w * k)); canvas.height = Math.max(1, Math.floor(h * k));
                 const ctx = canvas.getContext('2d');
                 ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-                ctx.scale(2, 2); ctx.drawImage(img, 0, 0);
+                ctx.scale(k, k); ctx.drawImage(img, 0, 0);
                 canvas.toBlob((blob) => {
                     wrap.remove();
-                    if (!blob) { reportToast('Report failed'); return; }
+                    if (!blob) { reportToast('Report failed: image too large (' + w + 'x' + h + ')'); return; }
                     const done = () => { saveReportDraft(null); reportToast('Report copied to clipboard'); };
                     if (navigator.clipboard && window.ClipboardItem) {
                         navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(done).catch(() => {
@@ -2231,9 +2234,9 @@
                         saveReportDraft(null); reportToast('Report downloaded');
                     }
                 }, 'image/png');
-            } catch (e) { wrap.remove(); reportToast('Report failed'); }
+            } catch (e) { wrap.remove(); reportToast('Report failed: ' + (e && e.message ? e.message : e)); }
         };
-        img.onerror = () => { wrap.remove(); reportToast('Report failed'); };
+        img.onerror = () => { wrap.remove(); reportToast('Report failed: render (' + w + 'x' + h + ')'); };
         img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
     function openReport() {
