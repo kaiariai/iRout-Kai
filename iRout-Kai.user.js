@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      3.14
+// @version      3.15
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -2230,7 +2230,9 @@
         const w = Math.max(320, cropW || Math.ceil(wrap.scrollWidth)), h = Math.ceil(wrap.scrollHeight);
         brand.style.right = 'auto';
         brand.style.left = Math.max(0, w - 112) + 'px';
-        const dateEl = Array.from(clone.querySelectorAll('*')).find((e) => (e.textContent || '').trim().startsWith('Data last updated:') && e.children.length < 3);
+        const dateEl = Array.from(clone.querySelectorAll('*'))
+            .filter((e) => (e.textContent || '').trim().startsWith('Data last updated:'))
+            .sort((a, b) => a.getBoundingClientRect().height - b.getBoundingClientRect().height)[0];
         const wrapTop = wrap.getBoundingClientRect().top;
         const gapTop = dateEl ? Math.ceil(dateEl.getBoundingClientRect().bottom - wrapTop) + 10 : 0;
         const gapBottom = panelClone ? Math.floor(panelClone.getBoundingClientRect().top - wrapTop) - 6 : 0;
