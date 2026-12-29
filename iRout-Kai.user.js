@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      3.16
+// @version      3.17
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -707,13 +707,10 @@
     }
 
     // ---------- Drivers (DSPS shift acceptance) ----------
-    // Read from the DSPS page itself - the same place the roster
-    // enhancer reads: one .table-title block per shift block, data rows
-    // tr.even-row / tr.odd-row with the start time in cell 0 and
-    // Required / Pending / Accepted in cells 2 / 3 / 4. Blocks group
-    // into the five windows by title, or by start time when the title
-    // names none (the SSD helper's wave ranges). While the DSPS tab
-    // stays open the scan repeats, so the board's box follows by itself.
+    // Read from the DSPS page's own scheduling table - the same place
+    // the SSD helper reads: .providerRow rows naming Flex DPs, start
+    // time in cell 4, Required / Pending / Accepted in cells 5 / 6 / 7.
+    // Never from another extension's rendered table.
     const DRV_KEY = 'irout.drivers.v1';
     const DRV_WINDOWS = ['Breakfast', 'Brunch', 'Lunch', 'Dinner', 'Bedtime'];
     function writeDrv(o) {
@@ -748,30 +745,24 @@
     }
     function scanDsps() {
         harvestSaid();
-        const titles = document.querySelectorAll('.table-title');
-        if (!titles.length) return;
+        const tbl = document.getElementById('schedulingTable');
+        if (!tbl) return;
         const wins = {};
-        titles.forEach((t) => {
-            const table = t.closest('table');
-            if (!table) return;
-            const titleTxt = (t.textContent || '').toLowerCase();
-            let win = null;
-            DRV_WINDOWS.forEach((w) => { if (titleTxt.indexOf(w.toLowerCase()) !== -1) win = w; });
-            table.querySelectorAll('tr.even-row, tr.odd-row').forEach((row) => {
-                const tds = row.querySelectorAll('td');
-                if (tds.length < 5) return;
-                const parsed = parseTimeText(tds[0].textContent);
-                if (!parsed) return;
-                const wname = win || windowForMinutes(parsed.mins);
-                if (!wname) return;
-                const r = parseInt(tds[2].textContent, 10) || 0;
-                const pe = parseInt(tds[3].textContent, 10) || 0;
-                const ac = parseInt(tds[4].textContent, 10) || 0;
-                const W = wins[wname] || (wins[wname] = { req: 0, acc: 0, pen: 0, times: {} });
-                W.req += r; W.acc += ac; W.pen += pe;
-                const T = W.times[parsed.label] || (W.times[parsed.label] = { label: parsed.label, mins: parsed.mins, req: 0, acc: 0, pen: 0 });
-                T.req += r; T.acc += ac; T.pen += pe;
-            });
+        tbl.querySelectorAll('.providerRow').forEach((row) => {
+            if ((row.textContent || '').indexOf('Flex DPs') === -1) return;
+            const cells = row.cells || row.querySelectorAll('td');
+            if (!cells || cells.length < 8) return;
+            const parsed = parseTimeText((cells[4].textContent || '').replace(/\s/g, ''));
+            if (!parsed) return;
+            const wname = windowForMinutes(parsed.mins);
+            if (!wname) return;
+            const r = parseInt((cells[5].textContent || '').replace(/\s/g, ''), 10) || 0;
+            const pe = parseInt((cells[6].textContent || '').replace(/\s/g, ''), 10) || 0;
+            const ac = parseInt((cells[7].textContent || '').replace(/\s/g, ''), 10) || 0;
+            const W = wins[wname] || (wins[wname] = { req: 0, acc: 0, pen: 0, times: {} });
+            W.req += r; W.acc += ac; W.pen += pe;
+            const T = W.times[parsed.label] || (W.times[parsed.label] = { label: parsed.label, mins: parsed.mins, req: 0, acc: 0, pen: 0 });
+            T.req += r; T.acc += ac; T.pen += pe;
         });
         const out = {};
         Object.keys(wins).forEach((w) => {
