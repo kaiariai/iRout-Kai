@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         iRout-Kai
 // @namespace    irout-kai
-// @version      3.17
+// @version      3.18
 // @description  Route name + item count on every Overview square, slip priorities, a stats panel, and a recall button for Held, Stowed and Problem Solve.
 // @match        *://*/*
 // @run-at       document-start
@@ -1525,8 +1525,8 @@
         orbitMode = 2; orbitHome = null;
     }
 
-    function recallSweep(kind, btn) {
-        if (recallBusy) return;
+    function recallSweep(kind, btn, done) {
+        if (recallBusy) { if (done) setTimeout(() => recallSweep(kind, btn, done), 400); return; }
         recallBusy = true;
         orbitStart(btn);
         const heldBefore = heldTs(), stowedBefore = stowedTs(), psBefore = psTs();
@@ -1563,6 +1563,7 @@
             orbitStop();
             recallBusy = false;
             run();
+            if (done) done();
         };
         if (!w) { finish(); return; }
         const t0 = Date.now();
@@ -1670,13 +1671,13 @@
           es: ['Caja Priority Counter', 'Cuántas rutas listas hay por cada número de prioridad. Desplázate de lado para ver el resto. Haz clic en el título de la caja para ampliarla mientras el resto de la página se difumina; haz clic fuera o pulsa Esc para volver.'],
           de: ['Priority-Counter-Box', 'Wie viele bereitgestellte Routen es pro Prioritätsnummer gibt. Seitlich scrollen für den Rest. Klicken Sie auf den Box-Titel, um sie zu zoomen, während der Rest der Seite verschwimmt; klicken Sie außerhalb oder drücken Sie Esc, um zurückzukehren.'] },
         { target: 'report',
-          fa: ['دکمه Report', 'با R کنار Overview فرم گزارش باز می‌شود: Free Disch و PS و WIP و RTS و کامنت. Create report عکس گزارش را کپی می‌کند.'],
-          en: ['Report button', 'The R beside Overview opens the report form: Free Disch, PS, WIP, RTS and a comment. Create report copies the report image.'],
-          fr: ['Bouton Report', 'Le R à côté de Overview ouvre le formulaire : Free Disch, PS, WIP, RTS et un commentaire. Create report copie l’image du rapport.'],
-          hi: ['Report बटन', 'Overview के पास R रिपोर्ट फ़ॉर्म खोलता है: Free Disch, PS, WIP, RTS और टिप्पणी। Create report रिपोर्ट छवि कॉपी करता है।'],
-          ar: ['زر Report', 'يفتح R بجانب Overview نموذج التقرير: Free Disch وPS وWIP وRTS وتعليق. Create report ينسخ صورة التقرير.'],
-          es: ['Botón Report', 'La R junto a Overview abre el formulario: Free Disch, PS, WIP, RTS y un comentario. Create report copia la imagen del informe.'],
-          de: ['Report-Knopf', 'Das R neben Overview öffnet das Formular: Free Disch, PS, WIP, RTS und Kommentar. Create report kopiert das Berichtsbild.'] }
+          fa: ['دکمه Report', 'با R کنار Overview فرم گزارش باز می‌شود: Free Disch و PS و WIP و RTS و کامنت. Create report عکس گزارش را کپی می‌کند. با باز شدن فرم، داده‌ها خودکار تازه می‌شوند.'],
+          en: ['Report button', 'The R beside Overview opens the report form: Free Disch, PS, WIP, RTS and a comment. Create report copies the report image. Opening the form refreshes the data automatically.'],
+          fr: ['Bouton Report', 'Le R à côté de Overview ouvre le formulaire : Free Disch, PS, WIP, RTS et un commentaire. Create report copie l’image du rapport. L’ouverture du formulaire actualise les données automatiquement.'],
+          hi: ['Report बटन', 'Overview के पास R रिपोर्ट फ़ॉर्म खोलता है: Free Disch, PS, WIP, RTS और टिप्पणी। Create report रिपोर्ट छवि कॉपी करता है। फ़ॉर्म खुलते ही डेटा अपने आप ताज़ा हो जाता है।'],
+          ar: ['زر Report', 'يفتح R بجانب Overview نموذج التقرير: Free Disch وPS وWIP وRTS وتعليق. Create report ينسخ صورة التقرير. عند فتح النموذج تُحدَّث البيانات تلقائيًا.'],
+          es: ['Botón Report', 'La R junto a Overview abre el formulario: Free Disch, PS, WIP, RTS y un comentario. Create report copia la imagen del informe. Al abrir el formulario, los datos se actualizan automáticamente.'],
+          de: ['Report-Knopf', 'Das R neben Overview öffnet das Formular: Free Disch, PS, WIP, RTS und Kommentar. Create report kopiert das Berichtsbild. Beim Öffnen des Formulars werden die Daten automatisch aktualisiert.'] }
     ];
     let tourLang = null, tourStep = -1;
     function tourTargetEl(kind) {
@@ -2278,6 +2279,8 @@
         img.onerror = () => { wrap.remove(); reportToast('Report failed: render (' + w + 'x' + h + ')'); };
         img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
+    let reportRecallDone = false;
+    let reportRecallWaiters = [];
     function openReport() {
         if (document.getElementById('tm-report-ov')) return;
         const draft = reportDraft() || {};
@@ -2296,6 +2299,14 @@
                 '<div class="tm-report-btns"><button class="tm-report-cancel" data-report-discard>Discard</button><button class="tm-report-go" data-report-draft>Save draft</button></div>' +
             '</div>';
         document.body.appendChild(ov);
+        reportRecallDone = false;
+        const sortBtn = document.querySelector('[data-recall="sort"]');
+        const psBtn = document.querySelector('[data-recall="ps"]');
+        recallSweep('sort', sortBtn, () => recallSweep('ps', psBtn, () => {
+            reportRecallDone = true;
+            const waiters = reportRecallWaiters; reportRecallWaiters = [];
+            waiters.forEach((fn) => fn());
+        }));
         const vals = () => {
             const o = {};
             ov.querySelectorAll('[data-rf]').forEach((el) => { o[el.getAttribute('data-rf')] = el.value; });
@@ -2312,10 +2323,15 @@
         ov.querySelector('[data-report-cancel]').addEventListener('click', askClose);
         ov.querySelector('[data-report-discard]').addEventListener('click', () => { saveReportDraft(null); ov.remove(); });
         ov.querySelector('[data-report-draft]').addEventListener('click', () => { saveReportDraft(vals()); ov.remove(); });
-        ov.querySelector('[data-report-create]').addEventListener('click', () => {
+        ov.querySelector('[data-report-create]').addEventListener('click', (ev) => {
             const o = vals();
-            ov.remove();
-            reportImage(o);
+            const go = () => { if (!ov.isConnected) return; ov.remove(); run(); reportImage(o); };
+            if (reportRecallDone) go();
+            else {
+                ev.currentTarget.disabled = true;
+                ev.currentTarget.textContent = 'Refreshing…';
+                reportRecallWaiters.push(go);
+            }
         });
     }
     function ensureReportButton() {
